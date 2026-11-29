@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\ChildController;
 use App\Http\Controllers\ChildProgressController;
+use App\Http\Controllers\MissionProgressController;
 use App\Http\Controllers\ParentDashboardController;
 use App\Http\Controllers\ParentProfileController;
 
@@ -43,7 +44,9 @@ Route::middleware(EnsureUserRole::class . ':parent')->group(function () {
     Route::delete('/edit-anak/{child}', [ChildController::class, 'destroy'])->whereNumber('child')->name('children.destroy');
     Route::get('/halaman-baca', [ChildProgressController::class, 'storyPage'])->defaults('page', 'user.halaman_baca');
     Route::get('/halaman-refleksi', [ChildProgressController::class, 'storyPage'])->defaults('page', 'user.halaman_refleksi');
-    Route::get('/halaman-misi', [ChildProgressController::class, 'storyPage'])->defaults('page', 'user.halaman_misi');
+    Route::get('/halaman-misi', [MissionProgressController::class, 'show'])->name('mission-progress.show');
+    Route::post('/mission-progress/mulai', [MissionProgressController::class, 'start'])->name('mission-progress.start');
+    Route::post('/mission-progress/jawaban', [MissionProgressController::class, 'answer'])->name('mission-progress.answer');
     Route::get('/rekap-cerita', [ChildProgressController::class, 'storyPage'])->defaults('page', 'user.rekap_cerita');
     Route::view('/edit-profil', 'user.edit_profil');
     Route::put('/edit-profil', [ParentProfileController::class, 'update'])->name('parent.profile.update');

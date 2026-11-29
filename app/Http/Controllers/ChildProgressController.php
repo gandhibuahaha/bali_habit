@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Child;
+use App\Models\Story;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -80,6 +81,13 @@ class ChildProgressController extends Controller
 
         $id = $child->child_id;
 
+        $stories = Story::query()
+            ->where('status', 'active')
+            ->orderBy('story_order')
+            ->orderBy('title')
+            ->get();
+
+
         $reflectionsTotal = DB::table('reflections')->groupBy('story_id')->selectRaw('story_id, COUNT(*) AS total')->pluck('total', 'story_id');
         $missionsTotal = DB::table('missions')->groupBy('story_id')->selectRaw('story_id, COUNT(*) AS total')->pluck('total', 'story_id');
 
@@ -99,7 +107,7 @@ class ChildProgressController extends Controller
 
         $noProgress = ['reflections_done' => 0, 'reflections_total' => 0, 'missions_done' => 0, 'missions_total' => 0, 'last_read' => null];
 
-        return view('user.belajar_bersama', compact('child', 'storyProgress', 'noProgress'));
+        return view('user.belajar_bersama', compact('child', 'stories', 'storyProgress', 'noProgress'));
     }
 
     /**
@@ -114,15 +122,82 @@ class ChildProgressController extends Controller
             return $child;
         }
 
-        $slug = $request->query('cerita');
-        if (is_string($slug) && isset(self::STORY_TITLES[$slug])) {
-            session([self::STORY_SESSION_KEY => $slug]);
+        $storyKey = $request->query('cerita');
+
+        if (is_string($storyKey) && trim($storyKey) !== '') {
+            $selectedStory = Story::query()
+                ->where('story_id', $storyKey)
+                ->where('status', 'active')
+                ->first();
+
+            if ($selectedStory) {
+                session([self::STORY_SESSION_KEY => $selectedStory->story_id]);
+            } elseif (isset(self::STORY_TITLES[$storyKey])) {
+                // Kompatibilitas sementara untuk link cerita demo lama.
+                session([self::STORY_SESSION_KEY => $storyKey]);
+            } else {
+                abort(404);
+            }
         }
 
-        $storyTitle = self::STORY_TITLES[session(self::STORY_SESSION_KEY)] ?? null;
+        $activeStoryKey = session(self::STORY_SESSION_KEY);
 
-        return view($page, compact('child', 'storyTitle'));
+        $activeStory = is_string($activeStoryKey)
+            ? Story::query()
+                ->where('story_id', $activeStoryKey)
+                ->where('status', 'active')
+                ->first()
+            : null;
+
+        if (
+            is_string($activeStoryKey)
+            && !isset(self::STORY_TITLES[$activeStoryKey])
+            && !$activeStory
+        ) {
+            abort(404);
+        }
+
+        $storyTitle = $activeStory?->title
+            ?? (self::STORY_TITLES[$activeStoryKey] ?? null);
+
+        $storyPages = collect();
+
+        if ($page === 'user.halaman_baca') {
+            if (! $activeStory) {
+                abort(404, 'Cerita tidak tersedia atau belum diterbitkan.');
+            }
+
+            $storageUrl = static fn (?string $path): string => $path
+                ? asset('storage/' . ltrim($path, '/'))
+                : '';
+
+            $storyPages = $activeStory->pages()
+                ->orderBy('page_number')
+                ->get()
+                ->map(function ($storyPage) use ($storageUrl) {
+                    return [
+                        'pageId' => (int) $storyPage->page_id,
+                        'pageNumber' => (int) $storyPage->page_number,
+                        'adegan' => 'Halaman ' . $storyPage->page_number,
+                        'bali' => $storyPage->balinese_text ?? '',
+                        'indo' => $storyPage->indonesian_text ?? '',
+                        'eng' => $storyPage->english_text ?? '',
+                        'image' => $storageUrl($storyPage->illustration),
+                        'audioBali' => $storageUrl($storyPage->balinese_audio),
+                        'audioIndo' => $storageUrl($storyPage->indonesian_audio),
+                        'audioEng' => $storageUrl($storyPage->english_audio),
+                    ];
+                })
+                ->values();
+
+            if ($storyPages->isEmpty()) {
+                abort(404, 'Cerita ini belum memiliki halaman baca.');
+            }
+        }
+
+        return view($page, compact('child', 'storyTitle', 'storyPages'));
     }
+
 
     /**
      * The picked child of the logged-in parent, or a redirect to the child list.
