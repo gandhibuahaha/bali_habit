@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Misi Hari Ini - BaliHabit</title>
   <link href="{{ asset('assets/css/output.css') }}" rel="stylesheet">
 </head>
@@ -127,13 +128,14 @@
 
     <!-- TOMBOL AKSI: "Sudah!" = 1, "Nanti Saja" = 0; setelah misi terakhir semua jawaban disimpan -->
     <div class="space-y-3">
-      <button onclick="answerMission(1)" class="mission-answer-btn w-full bg-[#10B981] text-white font-extrabold py-4 rounded-2xl shadow-md hover:bg-[#059669] transition flex justify-center items-center gap-2 text-base cursor-pointer">
+      <p id="mission-status" class="hidden text-red-500 text-sm font-bold mb-2" role="status" aria-live="polite"></p>
+      <button type="button" id="btn-sudah" onclick="submitMissionAnswer(true)" class="mission-answer-btn w-full bg-[#10B981] text-white font-extrabold py-4 rounded-2xl shadow-md hover:bg-[#059669] transition flex justify-center items-center gap-2 text-base cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-yellow-300"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
         Sudah!
       </button>
 
-      <button onclick="answerMission(0)" class="mission-answer-btn w-full bg-white border border-gray-200 text-slate-500 font-extrabold py-4 rounded-2xl shadow-sm hover:bg-gray-50 transition flex justify-center items-center text-sm sm:text-base cursor-pointer">
-        Nanti Saja
+      <button type="button" id="btn-belum" onclick="submitMissionAnswer(false)" class="mission-answer-btn w-full bg-white border border-gray-200 text-slate-500 font-extrabold py-4 rounded-2xl shadow-sm hover:bg-gray-50 transition flex justify-center items-center text-sm sm:text-base cursor-pointer">
+        Belum
       </button>
 
       <button id="btn-prev" onclick="goPrev()" class="w-full bg-emerald-50 text-[#10B981] font-extrabold py-3.5 rounded-2xl hover:bg-emerald-100 transition flex justify-center items-center gap-2 text-sm sm:text-base mt-2 cursor-pointer">
@@ -155,39 +157,18 @@
     @endif
   </main>
 
-  {{-- ================= POPUP BERHASIL MISI =================
-       Muncul setelah jawaban tersimpan ($result dari saveMissions()): bintang bertambah,
-       atau +0 tapi belum penuh. "Bintang Sudah Penuh" muncul di Rekap Cerita (D-29). --}}
-  @if ($result)
-  <x-mission-popup id="success-popup">
-      @if ($result['gained'] > 0)
-        <h2 class="text-[28px] font-extrabold text-[#F97316] leading-[1.1] mb-3">
-          +{{ $result['gained'] }} Bintang<br>Diperoleh!
-        </h2>
-        <p class="text-[#1F2937] text-[13px] sm:text-sm font-bold mb-7 px-1 leading-relaxed" style="text-wrap: balance">
-          <span class="block">Hebat, {{ $child->short_name }}!</span>
-          {{-- "Semua misi" hanya kalau semua misi di percobaan ini "Sudah" --}}
-          @if (! isset($result['done'], $result['total']) || $result['done'] >= $result['total'])
-            Semua Misi Hari Ini Berhasil Diselesaikan! 🎉
-          @else
-            Kamu menyelesaikan {{ $result['done'] }} dari {{ $result['total'] }} misi! 🎉
-          @endif
-        </p>
-      @else
-        <h2 class="text-[28px] font-extrabold text-[#F97316] leading-[1.1] mb-3">
-          +0 Bintang
-        </h2>
-        <p class="text-[#1F2937] text-[13px] sm:text-sm font-bold mb-7 px-1 leading-relaxed" style="text-wrap: balance">
-          <span class="block">Ayo coba lagi, {{ $child->short_name }}!</span>
-          Selesaikan lebih banyak misi untuk dapat bintang tambahan.
-        </p>
-      @endif
-
-      <button onclick="window.location.href='{{ url('/rekap-cerita') }}'" class="w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
+  {{-- Popup menggunakan komponen dan desain asli; JS menampilkan setelah jawaban tersimpan. --}}
+  <x-mission-popup id="success-popup" class="hidden">
+      <h2 id="mission-success-title" class="text-[28px] font-extrabold text-[#F97316] leading-[1.1] mb-3">
+        Misi Selesai!
+      </h2>
+      <p id="mission-success-description" class="text-[#1F2937] text-[13px] sm:text-sm font-bold mb-7 px-1 leading-relaxed" style="text-wrap: balance">
+        Hebat, {{ $child->short_name }}! Jawaban misi sudah tersimpan. 🎉
+      </p>
+      <button type="button" onclick="window.location.href='{{ url('/rekap-cerita') }}'" class="w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
         Selesai
       </button>
   </x-mission-popup>
-  @endif
 
   <!-- ================= FOOTER UTAMA ================= -->
   <footer class="bg-slate-50 pt-10 pb-16 mt-auto border-t border-gray-100">
@@ -277,11 +258,9 @@
     </div>
   </div>
 
-  <!-- Misi cerita yang dibuka (dari database) untuk misi_user.js, dan form simpan jawabannya -->
-  <script>window.BALIHABIT_MISSIONS = @json($missions);</script>
-  <form id="missionForm" action="{{ route('missions.store') }}" method="POST" class="hidden">@csrf</form>
-
+  <!-- Konfigurasi progress misi dari MissionProgressController -->
   <script src="{{ asset('assets/js/script.js') }}"></script>
+  <script>window.missionProgressConfig = @json($missionProgressConfig);</script>
   <script src="{{ asset('assets/js/misi_user.js') }}"></script>
 
   <!-- Form logout (POST + CSRF): dipakai tombol "Ya, Keluar" -->

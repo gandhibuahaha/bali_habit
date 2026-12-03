@@ -12,14 +12,18 @@ use App\Http\Controllers\Admin\StoryPageController;
 use App\Http\Controllers\Admin\UserManagementController as AdminUserManagementController;
 use App\Http\Controllers\ChildController;
 use App\Http\Controllers\ChildProgressController;
+use App\Http\Controllers\MissionProgressController;
 use App\Http\Controllers\ParentDashboardController;
 use App\Http\Controllers\ParentProfileController;
+use App\Http\Controllers\PublicStoryController;
 
 /* Halaman publik */
-Route::view('/', 'user.index')->name('home');
-Route::view('/cerita', 'user.cerita')->name('cerita');
+Route::get('/', [PublicStoryController::class, 'home'])->name('home');
+Route::get('/cerita', [PublicStoryController::class, 'index'])->name('cerita');
 Route::view('/tentang', 'user.tentang')->name('tentang');
-Route::view('/detail-cerita', 'user.detail_cerita')->name('detail-cerita');
+Route::redirect('/detail-cerita', '/cerita')->name('detail-cerita');
+Route::get('/detail-cerita/{storyId}', [PublicStoryController::class, 'show'])
+    ->name('public.stories.show');
 
 /* Autentikasi Parent */
 Route::view('/login', 'user.login')->name('login');
@@ -53,8 +57,16 @@ Route::middleware([EnsureUserRole::class . ':parent', 'cache.headers:no_store;pr
     Route::post('/halaman-baca', [ChildProgressController::class, 'finishReading'])->name('stories.read')->block(10, 10);
     Route::get('/halaman-refleksi', [ChildProgressController::class, 'reflectionPage'])->name('reflections.show');
     Route::post('/halaman-refleksi', [ChildProgressController::class, 'saveReflections'])->name('reflections.store');
-    Route::get('/halaman-misi', [ChildProgressController::class, 'missionPage'])->name('missions.show');
-    Route::post('/halaman-misi', [ChildProgressController::class, 'saveMissions'])->name('missions.store');
+    // Mission page reads the existing Story Flow context and uses per-answer JSON endpoints.
+    Route::get('/halaman-misi', [MissionProgressController::class, 'show'])->name('missions.show');
+
+    // Fail closed for stale batch-form submissions; the updated page uses the JSON API below.
+    Route::post('/halaman-misi', function () {
+        abort(409, 'Fitur Misi sedang diperbarui. Muat ulang halaman untuk melanjutkan.');
+    })->name('missions.store');
+
+    Route::post('/mission-progress/mulai', [MissionProgressController::class, 'start'])->name('mission-progress.start');
+    Route::post('/mission-progress/jawaban', [MissionProgressController::class, 'answer'])->name('mission-progress.answer');
     Route::get('/rekap-cerita', [ChildProgressController::class, 'recapPage'])->name('stories.recap');
     Route::view('/edit-profil', 'user.edit_profil');
     Route::put('/edit-profil', [ParentProfileController::class, 'update'])->name('parent.profile.update');
@@ -144,6 +156,8 @@ Route::prefix('admin')->middleware([EnsureUserRole::class . ':admin', 'cache.hea
 
     Route::post('/tambah-halaman-cerita/{storyId}', [StoryPageController::class, 'store'])
         ->name('admin.story-pages.store');
+    Route::delete('/detail-cerita/{storyId}/halaman', [StoryPageController::class, 'bulkDestroy'])
+        ->name('admin.story-pages.bulk-destroy');
     Route::view('/edit-halaman-cerita', 'admin.edit_halaman_cerita');
 
     /*

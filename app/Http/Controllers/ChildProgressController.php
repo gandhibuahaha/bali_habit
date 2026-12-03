@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -159,6 +160,27 @@ class ChildProgressController extends Controller
             return $this->pickStoryFirst();
         }
 
+        $storyPages = $story->pages()
+            ->get()
+            ->map(fn ($page) => [
+                'adegan' => 'Adegan ' . $page->page_number,
+                'bali' => $page->balinese_text,
+                'indo' => $page->indonesian_text,
+                'eng' => $page->english_text,
+                'image' => $page->illustration
+                    ? Storage::disk('public')->url($page->illustration)
+                    : '',
+                'audioBali' => $page->balinese_audio
+                    ? Storage::disk('public')->url($page->balinese_audio)
+                    : '',
+                'audioIndo' => $page->indonesian_audio
+                    ? Storage::disk('public')->url($page->indonesian_audio)
+                    : '',
+                'audioEng' => $page->english_audio
+                    ? Storage::disk('public')->url($page->english_audio)
+                    : '',
+            ])
+            ->values();
         $readTicket = Str::random(40);
         $tickets = collect(session(self::READ_TICKETS_KEY, []))
             ->put($readTicket, [
@@ -174,6 +196,7 @@ class ChildProgressController extends Controller
             'child' => $child,
             'storyTitle' => $story->title,
             'readTicket' => $readTicket,
+            'storyPages' => $storyPages,
         ]);
     }
 

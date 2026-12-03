@@ -68,10 +68,10 @@
       <!-- Area Ubah Foto -->
       <div class="flex flex-col items-center justify-center mb-8">
         <!-- Input file tersembunyi untuk membuka penyimpanan lokal -->
-        <input type="file" id="inputFotoProfil" name="foto_profil" form="formEditProfil" accept="image/jpeg, image/png" class="hidden">
+        <input type="file" id="inputFotoProfil" name="foto_profil" form="formEditProfil" accept="image/jpeg, image/png" data-profile-photo-crop data-preview-target="previewFotoProfil" data-placeholder-target="defaultIconProfil" data-error-target="fotoErrorText" class="hidden">
 
         <div onclick="document.getElementById('inputFotoProfil').click()" class="relative mb-4 cursor-pointer hover:opacity-90 transition group" title="Klik untuk memilih foto">
-          <div class="w-24 h-24 sm:w-28 sm:h-28 bg-emerald-50 rounded-[1.5rem] flex items-center justify-center border-2 border-emerald-100 overflow-hidden">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 bg-emerald-50 rounded-full flex items-center justify-center border-2 border-emerald-100 overflow-hidden">
             @php $photo = auth()->user()->profile_picture; @endphp
             <img id="previewFotoProfil" src="{{ $photo ? asset('storage/' . $photo) : '' }}" alt="Foto Profil" class="{{ $photo ? '' : 'hidden' }} w-full h-full object-cover">
             <svg id="defaultIconProfil" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="{{ $photo ? 'hidden' : '' }} w-12 h-12 text-[#10B981]">
@@ -301,44 +301,9 @@
   </div>
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
+  @include('components.profile-photo-crop-modal')
+  <script src="{{ asset('assets/js/profile-photo-cropper.js') }}"></script>
   <script>
-    // Fungsi Ubah Foto dari Penyimpanan Lokal + Pratinjau
-    document.getElementById('inputFotoProfil').addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      const errorText = document.getElementById('fotoErrorText');
-      const previewImg = document.getElementById('previewFotoProfil');
-      const defaultIcon = document.getElementById('defaultIconProfil');
-
-      errorText.classList.add('hidden');
-      if (!file) return;
-
-      // Validasi format JPG/PNG
-      const allowedTypes = ['image/jpeg', 'image/png'];
-      if (!allowedTypes.includes(file.type)) {
-        errorText.textContent = 'Format file harus JPG atau PNG.';
-        errorText.classList.remove('hidden');
-        this.value = '';
-        return;
-      }
-
-      // Validasi ukuran maksimal 2MB
-      if (file.size > 2 * 1024 * 1024) {
-        errorText.textContent = 'Ukuran foto maksimal 2MB.';
-        errorText.classList.remove('hidden');
-        this.value = '';
-        return;
-      }
-
-      // Tampilkan pratinjau foto di kotak avatar
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        previewImg.src = event.target.result;
-        previewImg.classList.remove('hidden');
-        defaultIcon.classList.add('hidden');
-      };
-      reader.readAsDataURL(file);
-    });
-
     // Nama wajib diisi: tampilkan pesan merah di bawah field (bukan bubble bawaan browser)
     const inputNama = document.getElementById('inputNamaLengkap');
     const errNama = document.getElementById('err-nama_lengkap');

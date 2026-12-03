@@ -69,7 +69,7 @@
       <div class="flex flex-col items-center justify-center mb-8">
 
         <!-- Input File Tersembunyi -->
-        <input type="file" id="fotoInput" name="photo" form="formTambahAnak" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewImage(event)">
+        <input type="file" id="fotoInput" name="photo" form="formTambahAnak" accept="image/jpeg,image/png,image/webp" data-profile-photo-crop data-preview-target="fotoPreview" data-placeholder-target="fotoIcon" data-error-target="err-photo" class="hidden">
 
         <div class="w-24 h-24 sm:w-28 sm:h-28 bg-[#F8FAFC] rounded-full flex items-center justify-center border-2 border-dashed border-gray-300 mb-4 cursor-pointer hover:bg-gray-50 transition group overflow-hidden" onclick="document.getElementById('fotoInput').click();">
 
@@ -308,28 +308,13 @@
 
   <!-- Script Menu Navbar Mobile, Animasi Simpan, dan Modal Logout -->
   <script src="{{ asset('assets/js/script.js') }}"></script>
+  @include('components.profile-photo-crop-modal')
   <script src="{{ asset('assets/js/form_anak.js') }}"></script>
+  <script src="{{ asset('assets/js/profile-photo-cropper.js') }}"></script>
   <script src="{{ asset('assets/js/tambah_anak.js') }}"></script>
 
   <!-- Script Pratinjau Unggah Foto -->
   <script>
-    function previewImage(event) {
-      const input = event.target;
-      const preview = document.getElementById('fotoPreview');
-      const icon = document.getElementById('fotoIcon');
-
-      if (input.files && input.files[0]) {
-        const reader = new FileReader();
-
-        reader.onload = function(e) {
-          preview.src = e.target.result;
-          preview.classList.remove('hidden');
-          icon.classList.add('hidden');
-        }
-
-        reader.readAsDataURL(input.files[0]);
-      }
-    }
   </script>
   <!-- Form logout (POST + CSRF): dipakai tombol "Ya, Keluar" -->
   <form id="logoutForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>

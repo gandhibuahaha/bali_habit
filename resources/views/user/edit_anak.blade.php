@@ -71,7 +71,7 @@
       <div class="flex flex-col items-center justify-center mb-8">
 
         <!-- Input File Tersembunyi -->
-        <input type="file" id="fotoInput" name="photo" form="formEditAnak" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewImage(event)">
+        <input type="file" id="fotoInput" name="photo" form="formEditAnak" accept="image/jpeg,image/png,image/webp" data-profile-photo-crop data-preview-target="fotoPreview" data-placeholder-target="fotoIcon" data-error-target="err-photo" class="hidden">
 
         <div class="relative mb-4 cursor-pointer hover:opacity-90 transition group" onclick="document.getElementById('fotoInput').click();">
           <!-- Area Lingkaran Foto -->
@@ -344,7 +344,9 @@
   </div>
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
+  @include('components.profile-photo-crop-modal')
   <script src="{{ asset('assets/js/form_anak.js') }}"></script>
+  <script src="{{ asset('assets/js/profile-photo-cropper.js') }}"></script>
   <script>
     function toggleDeleteModal(show) {
       const modal = document.getElementById('deleteModal');
@@ -392,24 +394,6 @@
       }
     }
 
-    // Fungsi untuk pratinjau foto yang dipilih
-    function previewImage(event) {
-      const input = event.target;
-      const preview = document.getElementById('fotoPreview');
-      const icon = document.getElementById('fotoIcon');
-
-      if (input.files && input.files[0]) {
-        const reader = new FileReader();
-
-        reader.onload = function(e) {
-          preview.src = e.target.result;
-          preview.classList.remove('hidden');
-          icon.classList.add('hidden');
-        }
-
-        reader.readAsDataURL(input.files[0]);
-      }
-    }
   </script>
   <!-- Form logout (POST + CSRF): dipakai tombol "Ya, Keluar" -->
   <form id="logoutForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
