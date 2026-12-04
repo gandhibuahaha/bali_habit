@@ -167,18 +167,35 @@ let currentPage = 0;
         currentPage++;
         updatePage();
       } else {
-        // Halaman terakhir: kirim "selesai membaca" sekali (dihitung server), lalu ke Refleksi.
-        // Tanpa form (belum ada cerita yang dibuka): langsung ke Refleksi seperti biasa.
-        const readForm = document.getElementById('readForm');
-        if (!readForm) {
-          window.location.href = "/halaman-refleksi";
-          return;
+        // Halaman terakhir: popup "Cerita Selesai!" dulu (D-97); tombolnya memanggil sendRead().
+        stopSemuaAudio();
+        const popup = document.getElementById('read-done-popup');
+        if (popup) {
+          popup.classList.remove('hidden');
+        } else {
+          sendRead();
         }
-        if (readSent) return; // ketukan ganda tidak mengirim dua kali
-        readSent = true;
-        document.getElementById('btn-next').disabled = true;
-        readForm.submit();
       }
+    }
+
+    // Kirim "selesai membaca" sekali (dihitung server), lalu ke Refleksi.
+    // Tanpa form (belum ada cerita yang dibuka): langsung ke Refleksi seperti biasa.
+    function sendRead() {
+      const readForm = document.getElementById('readForm');
+      if (!readForm) {
+        window.location.href = "/halaman-refleksi";
+        return;
+      }
+      if (readSent) return; // ketukan ganda tidak mengirim dua kali
+      readSent = true;
+      document.getElementById('btn-next').disabled = true;
+      const popupButton = document.getElementById('btn-read-done');
+      if (popupButton) popupButton.disabled = true;
+      readForm.submit();
+    }
+
+    function closeReadDone() {
+      document.getElementById('read-done-popup').classList.add('hidden');
     }
 
     function goPrev() {

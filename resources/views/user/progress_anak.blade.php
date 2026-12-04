@@ -200,14 +200,14 @@
             @forelse ($badges as $badge)
             @if ($badge->earned)
             <div class="flex-none w-[130px] border border-[#10B981] rounded-3xl p-4 text-center snap-center flex flex-col items-center shadow-sm bg-white pointer-events-none">
-              <x-badge-icon :icon="$badge->icon" class="w-12 h-12 rounded-full mb-3" svg-class="w-6 h-6" />
+              <x-badge-icon :icon="$badge->icon" :size="48" class="mb-3" />
               <h4 class="font-extrabold text-[13px] text-[#1F2937] leading-snug mb-1">{{ $badge->name }}</h4>
               <p class="text-[10px] text-slate-400 mb-3">{{ $badge->minimum_stars }} Bintang</p>
               <div class="bg-emerald-100 text-[#10B981] text-[10px] font-bold py-1.5 px-3 rounded-full w-full mt-auto">Diperoleh</div>
             </div>
             @else
             <div class="flex-none w-[130px] border border-gray-100 rounded-3xl p-4 text-center snap-center flex flex-col items-center shadow-sm bg-white opacity-70 pointer-events-none">
-              <div class="w-12 h-12 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center mb-3"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-slate-400"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg></div>
+              <x-badge-icon :icon="$badge->icon" :size="48" locked class="mb-3" />
               <h4 class="font-bold text-[13px] text-slate-500 leading-snug mb-1">{{ $badge->name }}</h4>
               <p class="text-[10px] text-slate-400 mb-3">{{ $badge->minimum_stars }} Bintang</p>
               <div class="bg-slate-100 text-slate-500 text-[10px] font-bold py-1.5 px-3 rounded-full w-full mt-auto tracking-tight">Belum Diperoleh</div>
@@ -264,14 +264,14 @@
           @forelse ($badges as $badge)
           @if ($badge->earned)
           <div class="border border-[#10B981] bg-emerald-50/20 rounded-3xl p-4 text-center flex flex-col items-center">
-            <x-badge-icon :icon="$badge->icon" class="w-14 h-14 rounded-full mb-3" svg-class="w-7 h-7" />
+            <x-badge-icon :icon="$badge->icon" :size="56" class="mb-3" />
             <h4 class="font-extrabold text-[13px] text-[#1F2937] leading-snug mb-1">{{ $badge->name }}</h4>
             <p class="text-[10px] text-slate-500 mb-3">{{ $badge->minimum_stars }} Bintang</p>
             <div class="bg-emerald-100 text-[#10B981] text-[10px] font-bold py-1.5 px-3 rounded-full w-full mt-auto">Diperoleh</div>
           </div>
           @else
           <div class="border border-gray-100 bg-white rounded-3xl p-4 text-center opacity-70 flex flex-col items-center">
-            <div class="w-14 h-14 bg-slate-50 rounded-full flex items-center justify-center mb-3 border border-slate-100"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-slate-300"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg></div>
+            <x-badge-icon :icon="$badge->icon" :size="56" locked class="mb-3" />
             <h4 class="font-bold text-[13px] text-slate-500 leading-snug mb-1">{{ $badge->name }}</h4>
             <p class="text-[10px] text-slate-400 mb-3">{{ $badge->minimum_stars }} Bintang</p>
             <div class="bg-slate-100 text-slate-500 text-[10px] font-bold py-1.5 px-3 rounded-full w-full mt-auto">Belum</div>

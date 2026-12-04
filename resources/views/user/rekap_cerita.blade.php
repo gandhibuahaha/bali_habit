@@ -173,7 +173,7 @@
     <div class="bg-white border border-emerald-100 rounded-[1.5rem] p-5 shadow-sm mb-8 flex items-start gap-4">
       @if ($nextBadge || $lastBadge)
       {{-- The next badge's own icon, or the last badge's once every badge is earned (D-39, D-46) --}}
-      <x-badge-icon :icon="($nextBadge ?? $lastBadge)->icon" class="w-14 h-14 rounded-2xl shadow-sm" svg-class="w-7 h-7" />
+      <x-badge-icon :icon="($nextBadge ?? $lastBadge)->icon" :size="56" />
       @else
       <div class="w-14 h-14 bg-[#ECFDF5] rounded-2xl flex items-center justify-center flex-shrink-0 text-[#10B981] border border-emerald-50 shadow-sm">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7">

@@ -293,6 +293,7 @@ class ChildProgressController extends Controller
             'storyTitle' => $story->title,
             'questions' => $questions,
             'lastTry' => $lastTry,
+            'result' => session('reflection_result'), // just saved: score popup, once (D-97)
         ]);
     }
 
@@ -300,7 +301,8 @@ class ChildProgressController extends Controller
      * Saves one finished reflection try for the open child and story: a
      * reflection_attempts row plus one reflection_answers row per question
      * (1 = Iya, 0 = Tidak). Reflections give no stars (Child::starTotals()).
-     * The page sends this once all questions are answered, then the kid goes to Misi.
+     * The page sends this once all questions are answered. The kid comes back to Refleksi
+     * with the score popup, whose button goes to Misi (D-97).
      */
     public function saveReflections(Request $request): RedirectResponse
     {
@@ -330,7 +332,11 @@ class ChildProgressController extends Controller
         DB::transaction(fn () => $this->saveTry('reflection', $childId, $storyId, $answers, 100, $startedAt), 3);
         $this->unlockStep($childId, $storyId, self::STEP_MISI);
 
-        return redirect()->route('mission-progress.show');
+        // Back to Refleksi with the score popup (D-97); its button goes on to Misi.
+        $saved = $this->reflectionTries($childId, $storyId)->orderByDesc('a.attempt_number')->first();
+
+        return redirect()->route('reflections.show')
+            ->with('reflection_result', $saved ? $this->reflectionScore($saved) : null);
     }
 
     /**

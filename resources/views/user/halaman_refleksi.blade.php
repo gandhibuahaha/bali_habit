@@ -247,6 +247,43 @@
   <!-- Form simpan jawaban refleksi (diisi refleksi_user.js), lalu ke Halaman Misi -->
   <form id="reflectionForm" action="{{ route('reflections.store') }}" method="POST" class="hidden">@csrf</form>
 
+  <!-- ================= POPUP SKOR REFLEKSI (D-97) =================
+       Once, right after saving a try (flash reflection_result). "Lanjut ke Misi" goes on;
+       "Jawab Lagi" only closes it, so the kid can answer again (a new try). -->
+  @if ($result)
+    @php
+      $resultTitle = $result['percent'] === 100 ? 'Sempurna' : ($result['percent'] >= 50 ? 'Bagus' : 'Terus Belajar');
+    @endphp
+    <x-mission-popup id="reflection-result-popup" label="Refleksi Selesai!" :confetti="$result['percent'] === 100" role="dialog" aria-modal="true" aria-labelledby="reflection-result-title">
+      <x-slot:visual>
+        <div class="relative w-32 h-32 flex items-center justify-center">
+          <div class="absolute w-28 h-28 bg-emerald-50 rounded-full"></div>
+          <div class="relative w-24 h-24 bg-white rounded-full flex flex-col items-center justify-center shadow-md animasi-kedut" style="border: 5px solid #10B981">
+            <span class="font-extrabold text-[#1F2937] leading-none" style="font-size: 28px">{{ $result['correct'] }}/{{ $result['total'] }}</span>
+            <span class="text-[11px] font-bold text-slate-400 mt-1">tepat</span>
+          </div>
+        </div>
+      </x-slot:visual>
+
+      <h2 id="reflection-result-title" class="text-[26px] font-extrabold text-[#F97316] leading-[1.15] mb-3">
+        {{ $resultTitle }}, {{ $child->short_name }}!
+      </h2>
+      <p class="text-[#1F2937] text-[13px] sm:text-sm font-bold mb-7 px-1 leading-relaxed" style="text-wrap: balance">
+        @if ($result['percent'] === 100)
+          Semua jawabanmu tepat! Kamu paham sekali pesan ceritanya.
+        @else
+          Kamu menjawab {{ $result['correct'] }} dari {{ $result['total'] }} pertanyaan dengan tepat. Terus semangat!
+        @endif
+      </p>
+      <a href="{{ url('/halaman-misi') }}" class="w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
+        Lanjut ke Misi
+      </a>
+      <button type="button" onclick="document.getElementById('reflection-result-popup').remove()" class="mt-3 text-xs font-bold text-slate-400 hover:text-[#10B981] transition cursor-pointer">
+        Jawab Lagi
+      </button>
+    </x-mission-popup>
+  @endif
+
   <script src="{{ asset('assets/js/script.js') }}"></script>
   <script src="{{ asset('assets/js/refleksi_user.js') }}"></script>
 

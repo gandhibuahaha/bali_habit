@@ -326,14 +326,13 @@
 
     // Badges from the database, sorted by minimum stars (BadgeController::index).
     const dataLencana = @json($rows);
-    // The 14 icons (App\Support\BadgeIcons): key => {bg, color, svg}.
+    // The 5 badge medals (App\Support\BadgeIcons::forScript, D-94): key => {label, html: {40, 60}}.
     const badgeIcons = @json($icons);
 
-    // An icon box in the badge's own colours (our own markup from BadgeIcons, not typed text).
-    function badgeIconHtml(key, boxClass, svgClass) {
+    // A badge's flat medal at 40 or 60 px (our own markup from BadgeIcons, not typed text).
+    function badgeIconHtml(key, size, extraClass = '') {
       const icon = badgeIcons[key] || badgeIcons['{{ \App\Support\BadgeIcons::DEFAULT }}'];
-      return `<div class="${boxClass} rounded-full flex items-center justify-center flex-shrink-0" style="background-color: ${icon.bg}; color: ${icon.color};" title="${escapeHtml(icon.label)}">`
-        + icon.svg.replace('<svg ', `<svg class="${svgClass}" `) + '</div>';
+      return icon.html[size].replace('class=""', `class="${extraClass}"`);
     }
 
     let filteredDataLencana = [...dataLencana];
@@ -370,7 +369,7 @@
         tr.innerHTML = `
           <td class="py-4 px-4 text-slate-400 font-bold text-[12px] whitespace-nowrap text-center">${start + index + 1}</td>
           <td class="py-4 px-4 whitespace-nowrap text-center">
-            ${badgeIconHtml(item.ikon, 'w-10 h-10 mx-auto', 'w-5 h-5')}
+            ${badgeIconHtml(item.ikon, 40, 'mx-auto')}
           </td>
           <td class="py-4 px-4 whitespace-nowrap">
             <span class="font-extrabold text-[#0F172A]">${escapeHtml(item.nama)}</span>
@@ -456,7 +455,7 @@
       const item = dataLencana.find(row => row.id === badgeId);
       if (!item) return;
 
-      document.getElementById('modalIconContainer').innerHTML = badgeIconHtml(item.ikon, 'w-[60px] h-[60px]', 'w-8 h-8');
+      document.getElementById('modalIconContainer').innerHTML = badgeIconHtml(item.ikon, 60);
       document.getElementById('modalTitle').textContent = item.nama;
       document.getElementById('modalSubtitleRange').textContent = item.rentang + ' Bintang';
       document.getElementById('modalDetailNameText').textContent = item.nama;

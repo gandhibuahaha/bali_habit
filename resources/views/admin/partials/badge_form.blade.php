@@ -60,8 +60,9 @@
       @foreach (\App\Support\BadgeIcons::ALL as $key => $icon)
         <label class="cursor-pointer flex flex-col items-center relative group" title="{{ $icon['label'] }}">
           <input type="radio" name="icon" value="{{ $key }}" class="sr-only peer" aria-label="{{ $icon['label'] }}" @checked((string) $iconValue === (string) $key)>
-          <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: {{ $icon['bg'] }}; color: {{ $icon['color'] }};">
-            {!! \App\Support\BadgeIcons::svg((string) $key, 'w-6 h-6') !!}
+          {{-- the flat medal (D-94) inside a ring that turns green when picked --}}
+          <div class="p-1 rounded-full flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]">
+            {!! \App\Support\BadgeIcons::medal((string) $key, 48, false, false) !!}
           </div>
           <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
         </label>

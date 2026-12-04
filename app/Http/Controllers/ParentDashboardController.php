@@ -33,7 +33,15 @@ class ParentDashboardController extends Controller
         $activities = $this->recentActivities($ownChildren->pluck('child_id'));
         $stars = Child::starTotals($children->pluck('child_id')); // [child_id => stars]
 
-        return view('user.dashboard', compact('children', 'activities', 'stars'));
+        // Welcome tour (D-97): a brand-new parent who never added a kid (deleted ones count
+        // too), once per login. The session remembers it was shown; a new login shows it again.
+        $showTour = ! session('welcome_tour_shown')
+            && ! Child::withTrashed()->where('parent_id', $request->user()->user_id)->exists();
+        if ($showTour) {
+            session(['welcome_tour_shown' => true]);
+        }
+
+        return view('user.dashboard', compact('children', 'activities', 'stars', 'showTour'));
     }
 
     /**

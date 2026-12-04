@@ -1,9 +1,12 @@
-@props(['id', 'label' => 'Misi Selesai!'])
+@props(['id', 'label' => 'Misi Selesai!', 'confetti' => false])
 {{-- Popup after the Misi page is saved: a dark backdrop, a card with the twitching star
      and the "Misi Selesai!" label, then the slot (title, text and button).
      Used by Halaman Misi (stars gained / +0) and Rekap Cerita ("Bintang Sudah Penuh",
      and "Lencana Baru!" (D-47), which passes its own picture in the `visual` slot and
-     its own `label`). --}}
+     its own `label`).
+     Also the frame of the celebration popups of D-97 (Baca, Refleksi, Anak Saya, Beranda).
+     `confetti` = paper pieces fall once over the popup when it appears (hidden for people
+     who turned off animations in their device settings). --}}
 <style>
   /* Animasi Kedut (Twitch / Heartbeat) untuk Bintang */
   @keyframes heartbeat {
@@ -26,10 +29,38 @@
   .popup-muncul {
     animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
   }
+
+  /* Konfeti (D-97): kertas warna-warni jatuh sekali saat popup muncul */
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    85% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(105vh) rotate(540deg); }
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -16px;
+    width: 8px;
+    height: 14px;
+    border-radius: 2px;
+    opacity: 0;
+    animation-name: confettiFall;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .confetti-piece { display: none; }
+  }
 </style>
 
 <div id="{{ $id }}" {{ $attributes->merge(['class' => 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm px-4 flex items-center justify-center']) }}>
-  <div class="bg-white rounded-[2rem] px-6 py-8 w-full max-w-[320px] flex flex-col items-center text-center shadow-2xl popup-muncul">
+  @if ($confetti)
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      @foreach (range(0, 29) as $i)
+        <span class="confetti-piece" style="left: {{ ($i * 37 + 5) % 100 }}%; background: {{ ['#10B981', '#FACC15', '#F97316', '#38BDF8', '#F472B6'][$i % 5] }}; animation-duration: {{ 2.2 + ($i % 5) * 0.35 }}s; animation-delay: {{ ($i % 7) * 0.15 }}s; {{ $i % 3 === 0 ? 'width: 10px; height: 10px; border-radius: 50%;' : '' }}"></span>
+      @endforeach
+    </div>
+  @endif
+  <div class="relative bg-white rounded-[2rem] px-6 py-8 w-full max-w-[320px] flex flex-col items-center text-center shadow-2xl popup-muncul">
 
     <div class="relative flex flex-col items-center justify-center mb-6 mt-2">
       @isset($visual)

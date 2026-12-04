@@ -305,6 +305,31 @@
     </form>
   @endif
 
+  <!-- ================= POPUP CERITA SELESAI (D-97) =================
+       Opens on the last page's "Lanjut Refleksi" (halaman_baca.js). Its own "Lanjut Refleksi"
+       sends #readForm (the read counts there, as before). -->
+  <x-mission-popup id="read-done-popup" label="Cerita Selesai!" :confetti="true" class="hidden" role="dialog" aria-modal="true" aria-labelledby="read-done-title">
+    <x-slot:visual>
+      <div class="relative w-32 h-32 flex items-center justify-center">
+        <div class="absolute w-28 h-28 bg-emerald-50 rounded-full"></div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-20 h-20 text-[#10B981] animasi-kedut relative"><path d="M11.25 4.533A9.707 9.707 0 006 3a9.735 9.735 0 00-3.25.555.75.75 0 00-.5.707v14.25a.75.75 0 001 .707A8.237 8.237 0 016 18.75c1.995 0 3.823.707 5.25 1.886V4.533zM12.75 20.636A8.214 8.214 0 0118 18.75c1.68 0 3.282.466 4.75 1.293a.75.75 0 001-.707V5.262a.75.75 0 00-.5-.707A9.735 9.735 0 0018 3a9.707 9.707 0 00-5.25 1.533v16.103z" /></svg>
+      </div>
+    </x-slot:visual>
+
+    <h2 id="read-done-title" class="text-[26px] font-extrabold text-[#F97316] leading-[1.15] mb-3">
+      Hebat, {{ $child->short_name }}!
+    </h2>
+    <p class="text-[#1F2937] text-[13px] sm:text-sm font-bold mb-7 px-1 leading-relaxed" style="text-wrap: balance">
+      Kamu sudah selesai membaca <span class="text-[#10B981]">{{ $storyTitle }}</span>. Yuk, lanjut refleksi!
+    </p>
+    <button type="button" id="btn-read-done" onclick="sendRead()" class="w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
+      Lanjut Refleksi
+    </button>
+    <button type="button" onclick="closeReadDone()" class="mt-3 text-xs font-bold text-slate-400 hover:text-[#10B981] transition cursor-pointer">
+      Lihat ceritanya lagi
+    </button>
+  </x-mission-popup>
+
   <script src="{{ asset('assets/js/script.js') }}"></script>
   <!-- ================= GAMBAR DIPERBESAR (D-76) =================
        Tutup dengan tombol ✕, klik di luar gambar, atau tombol Esc. -->

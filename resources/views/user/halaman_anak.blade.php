@@ -211,6 +211,40 @@
     </div>
   </div>
 
+  <!-- ================= POPUP PROFIL ANAK SIAP (D-97) =================
+       Once, right after Tambah Anak (flash child_added). "Mulai Cerita Pertama" opens
+       Belajar Bersama for this kid; "Nanti Saja" only closes it. -->
+  @if ($newChild)
+    @php $newIsGirl = $newChild->gender === 'female'; @endphp
+    <x-mission-popup id="child-added-popup" label="Profil Siap!" :confetti="true" role="dialog" aria-modal="true" aria-labelledby="child-added-title">
+      <x-slot:visual>
+        <div class="relative w-32 h-32 flex items-center justify-center">
+          <div class="absolute w-28 h-28 bg-yellow-100/80 rounded-full blur-[2px]"></div>
+          <div class="relative w-24 h-24 {{ $newIsGirl ? 'bg-orange-50' : 'bg-cyan-50' }} rounded-full flex items-center justify-center overflow-hidden shadow-md animasi-kedut" style="border: 4px solid #fff; font-size: 48px">
+            @if ($newChild->profile_picture)
+              <img src="{{ asset('storage/' . $newChild->profile_picture) }}" alt="Foto {{ $newChild->name }}" class="w-full h-full object-cover">
+            @else
+              {{ $newIsGirl ? '👧🏼' : '👦🏽' }}
+            @endif
+          </div>
+        </div>
+      </x-slot:visual>
+
+      <h2 id="child-added-title" class="text-[26px] font-extrabold text-[#F97316] leading-[1.15] mb-3">
+        Halo, {{ $newChild->short_name }}!
+      </h2>
+      <p class="text-[#1F2937] text-[13px] sm:text-sm font-bold mb-7 px-1 leading-relaxed" style="text-wrap: balance">
+        Profil sudah siap. Yuk, mulai cerita pertama bersama!
+      </p>
+      <a href="{{ url('/belajar-bersama') }}?anak={{ $newChild->child_id }}" class="w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
+        Mulai Cerita Pertama
+      </a>
+      <button type="button" onclick="document.getElementById('child-added-popup').remove()" class="mt-3 text-xs font-bold text-slate-400 hover:text-[#10B981] transition cursor-pointer">
+        Nanti Saja
+      </button>
+    </x-mission-popup>
+  @endif
+
   <script src="{{ asset('assets/js/script.js') }}"></script>
   <script>
     function toggleLogoutModal(show) {

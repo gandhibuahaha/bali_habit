@@ -134,7 +134,7 @@
           <div class="flex items-start gap-4 p-4 {{ $loop->last ? '' : 'border-b border-gray-50' }} hover:bg-slate-50 transition rounded-2xl">
             @if ($activity['type'] === 'badge')
             {{-- The badge's own icon (D-46) --}}
-            <x-badge-icon :icon="$activity['icon']" class="w-10 h-10 rounded-full" svg-class="w-5 h-5" />
+            <x-badge-icon :icon="$activity['icon']" :size="40" />
             @else
             <div class="w-10 h-10 rounded-full {{ $activity['type'] === 'badge' ? 'bg-yellow-50' : 'bg-emerald-50' }} flex items-center justify-center flex-shrink-0">
               @if ($activity['type'] === 'story')
@@ -278,6 +278,70 @@
       </div>
     </div>
   </div>
+
+  <!-- ================= POPUP TUR SELAMAT DATANG (D-97) =================
+       A brand-new parent (no kid ever added), once per login: 3 short steps.
+       "Lanjut" shows the next step; the last one links to Tambah Anak. "Lewati" closes it. -->
+  @if ($showTour)
+    @php
+      $tourSteps = [
+        ['title' => 'Tambah Profil Anak', 'text' => 'Buat profil untuk setiap anak, supaya kemajuan belajarnya tercatat sendiri-sendiri.', 'icon' => 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z'],
+        ['title' => 'Belajar Bersama', 'text' => 'Baca cerita rakyat Bali bersama anak, jawab refleksi, lalu selesaikan misi kebiasaan baik.', 'icon' => 'M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25'],
+        ['title' => 'Kumpulkan Bintang', 'text' => 'Setiap misi yang selesai memberi bintang dan lencana. Pantau semuanya di Progress Anak.', 'icon' => 'M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z'],
+      ];
+    @endphp
+    <x-mission-popup id="welcome-tour" label="Selamat Datang!" role="dialog" aria-modal="true" aria-labelledby="welcome-tour-title">
+      <x-slot:visual>
+        <div class="relative w-32 h-32 flex items-center justify-center">
+          <div class="absolute w-28 h-28 bg-emerald-50 rounded-full"></div>
+          @foreach ($tourSteps as $step)
+            <svg data-tour-icon="{{ $loop->index }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="{{ $loop->first ? '' : 'hidden' }} w-16 h-16 text-[#10B981] relative"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $step['icon'] }}" /></svg>
+          @endforeach
+        </div>
+      </x-slot:visual>
+
+      @foreach ($tourSteps as $step)
+        <div data-tour-step="{{ $loop->index }}" class="{{ $loop->first ? '' : 'hidden' }} w-full">
+          <h2 @if ($loop->first) id="welcome-tour-title" @endif class="text-xl font-extrabold text-[#1F2937] mb-2 tracking-tight">{{ $loop->iteration }}. {{ $step['title'] }}</h2>
+          <p class="text-sm text-slate-500 mb-5 leading-relaxed" style="text-wrap: balance">{{ $step['text'] }}</p>
+        </div>
+      @endforeach
+
+      <div class="flex justify-center items-center gap-2 mb-6">
+        @foreach ($tourSteps as $step)
+          <div data-tour-dot="{{ $loop->index }}" class="h-2 rounded-full transition-all duration-300 {{ $loop->first ? 'w-6 bg-[#10B981]' : 'w-2 bg-gray-200' }}"></div>
+        @endforeach
+      </div>
+
+      <div class="flex gap-3 w-full">
+        <button type="button" onclick="document.getElementById('welcome-tour').remove()" class="flex-1 bg-slate-50 text-slate-500 font-bold py-3.5 rounded-2xl hover:bg-slate-100 transition border border-slate-100 cursor-pointer">Lewati</button>
+        <button type="button" id="tour-next" onclick="nextTourStep()" class="flex-1 bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl hover:bg-[#059669] transition shadow-md cursor-pointer">Lanjut</button>
+        <a id="tour-finish" href="{{ url('/tambah-anak') }}" class="hidden flex-1 bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl hover:bg-[#059669] transition shadow-md cursor-pointer text-sm">Tambah Anak</a>
+      </div>
+    </x-mission-popup>
+    <script>
+      let tourStep = 0;
+      function nextTourStep() {
+        const last = {{ count($tourSteps) - 1 }};
+        if (tourStep >= last) return;
+        tourStep++;
+        document.querySelectorAll('[data-tour-step], [data-tour-icon]').forEach(el => {
+          el.classList.toggle('hidden', Number(el.dataset.tourStep ?? el.dataset.tourIcon) !== tourStep);
+        });
+        document.querySelectorAll('[data-tour-dot]').forEach(dot => {
+          const active = Number(dot.dataset.tourDot) === tourStep;
+          dot.classList.toggle('w-6', active);
+          dot.classList.toggle('bg-[#10B981]', active);
+          dot.classList.toggle('w-2', !active);
+          dot.classList.toggle('bg-gray-200', !active);
+        });
+        if (tourStep === last) {
+          document.getElementById('tour-next').classList.add('hidden');
+          document.getElementById('tour-finish').classList.remove('hidden');
+        }
+      }
+    </script>
+  @endif
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
   <!-- Form logout (POST + CSRF): dipakai tombol "Ya, Keluar" -->

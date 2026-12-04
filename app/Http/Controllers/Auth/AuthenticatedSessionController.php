@@ -8,6 +8,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as GoogleUser;
@@ -107,13 +108,25 @@ class AuthenticatedSessionController extends Controller
      * "Google" on Masuk and Registrasi (D-85): sends the parent to Google's own sign-in page.
      * Socialite keeps a random "state" in the session, so only our own request is accepted back.
      */
-    public function googleRedirect(): SymfonyRedirectResponse
+    public function googleRedirect(Request $request): SymfonyRedirectResponse
     {
         if ($home = $this->homeOfLoggedInUser()) {
             return $home;
         }
         if (! self::googleReady()) {
             return $this->googleFailed('Masuk dengan Google belum diatur.');
+        }
+
+        // The "state" lives in the session cookie, and browsers keep cookies per host. Google
+        // returns to the host of GOOGLE_REDIRECT_URI, so start there, or the first try fails
+        // (e.g. opened as 127.0.0.1 but registered as localhost, or www. vs no www.; D-92).
+        // Only the host is compared (a proxy may change scheme/port), and only one move.
+        $redirectUri = (string) config('services.google.redirect');
+        $googleHost = strtolower((string) parse_url($redirectUri, PHP_URL_HOST));
+        if ($googleHost !== '' && $googleHost !== strtolower($request->getHost()) && ! $request->boolean('moved')) {
+            $origin = preg_replace('#^(https?://[^/]+).*$#i', '$1', $redirectUri);
+
+            return redirect()->away($origin.route('google.redirect', [], false).'?moved=1');
         }
 
         return Socialite::driver('google')->redirect();
@@ -136,14 +149,19 @@ class AuthenticatedSessionController extends Controller
         }
         // Cancel on Google's page comes back with ?error=access_denied and no code.
         if ($request->has('error') || ! $request->filled('code')) {
+            // written down so a failure can be traced later (D-92); Google's error code only
+            Log::warning('Google sign-in: Google answered error='.Str::limit((string) $request->query('error', 'no code'), 60));
+
             return $this->googleFailed(self::GOOGLE_FAILED);
         }
 
         try {
             /** @var GoogleUser $google */
             $google = Socialite::driver('google')->user();
-        } catch (Throwable) {
-            // wrong or expired state, a used code, or Google can't be reached
+        } catch (Throwable $e) {
+            // wrong or expired state, a used code, or Google can't be reached (D-92: logged)
+            Log::warning('Google sign-in failed: '.$e::class.': '.Str::limit($e->getMessage(), 300));
+
             return $this->googleFailed(self::GOOGLE_FAILED);
         }
 

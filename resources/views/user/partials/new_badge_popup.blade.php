@@ -11,11 +11,11 @@
         <div class="relative w-32 h-32 flex items-center justify-center">
           <div class="absolute w-28 h-28 bg-yellow-100/80 rounded-full blur-[2px]"></div>
           @if ($newBadges->count() === 1)
-            <x-badge-icon :icon="$newBadges->first()->icon" class="relative w-24 h-24 rounded-full shadow-md animasi-kedut z-10" svg-class="w-12 h-12" />
+            <x-badge-icon :icon="$newBadges->first()->icon" :size="96" class="animasi-kedut z-10" />
           @else
             <div class="relative flex items-center justify-center gap-2 z-10">
               @foreach ($newBadges->take(3) as $badge)
-                <x-badge-icon :icon="$badge->icon" class="w-16 h-16 rounded-full shadow-md" svg-class="w-8 h-8" />
+                <x-badge-icon :icon="$badge->icon" :size="64" />
               @endforeach
             </div>
           @endif
@@ -41,7 +41,7 @@
         <ul class="w-full mb-7 flex flex-col gap-2 text-left">
           @foreach ($newBadges as $badge)
             <li class="flex items-center gap-3 bg-slate-50 rounded-2xl px-3 py-2">
-              <x-badge-icon :icon="$badge->icon" class="w-9 h-9 rounded-full" svg-class="w-5 h-5" />
+              <x-badge-icon :icon="$badge->icon" :size="36" />
               <span class="font-extrabold text-[13px] text-[#1F2937] min-w-0" style="overflow-wrap:anywhere">{{ $badge->name }}</span>
             </li>
           @endforeach

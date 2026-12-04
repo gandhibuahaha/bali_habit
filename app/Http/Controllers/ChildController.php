@@ -28,6 +28,7 @@ class ChildController extends Controller
 
         return view('user.halaman_anak', [
             'children' => $children,
+            'newChild' => $children->firstWhere('child_id', session('child_added')), // just added: welcome popup (D-97)
             'stars' => Child::starTotals($children->pluck('child_id')), // [child_id => stars]
         ]);
     }
@@ -50,7 +51,8 @@ class ChildController extends Controller
 
         $child->save();
 
-        return redirect()->route('children.index');
+        // Anak Saya shows the "Profil Siap!" welcome popup once for this kid (D-97).
+        return redirect()->route('children.index')->with('child_added', $child->child_id);
     }
 
     public function edit(Request $request, int $child): View
