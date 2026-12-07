@@ -10,10 +10,13 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * "Kirim Pesan Bantuan" on Bantuan Ayah & Bunda (D-51): saves the parent's message in
- * help_messages (D-50), one row per message. Admins will read them later (not built yet).
- * - Name and email start from the parent's account but can be changed.
- * - At most MAX_PER_WINDOW messages per parent per WINDOW_SECONDS, against spam.
+ * "Kirim Pesan Bantuan" on Bantuan Ayah & Bunda (D-51): saves the message in
+ * help_messages (D-50), one row per message. Admins read them in the bell (D-52).
+ * - Open to everyone (D-110), so a parent who can't log in can still ask for help.
+ * - A logged-in parent's name and email start from their account but can be changed;
+ *   user_id = that parent. Anyone else types both, and user_id stays empty.
+ * - At most MAX_PER_WINDOW messages per parent (or, logged out, per internet address)
+ *   per WINDOW_SECONDS, against spam.
  */
 class HelpMessageController extends Controller
 {
@@ -50,12 +53,14 @@ class HelpMessageController extends Controller
             'pesan.max' => 'Pesan maksimal '.self::MAX_MESSAGE_LENGTH.' karakter.',
         ]);
 
-        $userId = $request->user()->user_id;
-        $limitKey = 'help-message:'.$userId;
+        // Only a parent's message is linked to the account (an admin or a visitor: empty).
+        $user = $request->user();
+        $userId = $user?->role === 'parent' ? $user->user_id : null;
+        $limitKey = $userId !== null ? 'help-message:'.$userId : 'help-message:ip:'.sha1((string) $request->ip());
         if (RateLimiter::tooManyAttempts($limitKey, self::MAX_PER_WINDOW)) {
             $minutes = max(1, (int) ceil(RateLimiter::availableIn($limitKey) / 60));
             throw ValidationException::withMessages([
-                'pesan' => "Ayah & Bunda sudah mengirim banyak pesan. Coba lagi dalam {$minutes} menit, ya.",
+                'pesan' => "Sudah banyak pesan yang dikirim. Coba lagi dalam {$minutes} menit, ya.",
             ]);
         }
         RateLimiter::hit($limitKey, self::WINDOW_SECONDS);

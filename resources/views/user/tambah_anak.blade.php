@@ -49,7 +49,7 @@
   <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 py-8 flex-grow">
 
     <!-- Tombol Kembali -->
-    <a href="{{ url('/halaman-anak') }}" class="inline-flex items-center gap-2 text-slate-500 hover:text-[#10B981] font-bold text-sm mb-6 transition cursor-pointer">
+    <a href="{{ request('from') === 'dashboard' ? url('/dashboard') : url('/halaman-anak') }}" class="inline-flex items-center gap-2 text-slate-500 hover:text-[#10B981] font-bold text-sm mb-6 transition cursor-pointer">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
       Kembali
     </a>
@@ -165,7 +165,7 @@
             Simpan Anak
           </button>
 
-          <a href="{{ url('/halaman-anak') }}" class="w-full sm:w-1/2 bg-white border border-gray-200 text-slate-700 font-bold py-3.5 rounded-xl hover:bg-gray-50 transition shadow-sm cursor-pointer order-2 sm:order-1 flex items-center justify-center">
+          <a href="{{ request('from') === 'dashboard' ? url('/dashboard') : url('/halaman-anak') }}" class="w-full sm:w-1/2 bg-white border border-gray-200 text-slate-700 font-bold py-3.5 rounded-xl hover:bg-gray-50 transition shadow-sm cursor-pointer order-2 sm:order-1 flex items-center justify-center">
             Batal
           </a>
         </div>

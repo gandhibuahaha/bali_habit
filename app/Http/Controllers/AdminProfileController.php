@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -106,7 +107,8 @@ class AdminProfileController extends Controller
         $user->no_tlp = $validated['no_tlp'];
 
         // Password hanya berubah jika diisi.
-        if (!empty($validated['password'])) {
+        $passwordChanged = !empty($validated['password']);
+        if ($passwordChanged) {
             $user->password = Hash::make(
                 $validated['password']
             );
@@ -120,6 +122,16 @@ class AdminProfileController extends Controller
         }
 
         $user->save();
+
+        // New password: log this admin out on every other device; this browser stays
+        // logged in (like the parent's Ubah Sandi, D-104). Admins have no "Ingat sesi saya"
+        // cookie, so only the session rows matter.
+        if ($passwordChanged) {
+            DB::table('sessions')
+                ->where('user_id', $user->user_id)
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        }
 
         if ($oldPhoto) {
             Storage::disk('public')->delete($oldPhoto);

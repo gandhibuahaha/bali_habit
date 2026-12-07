@@ -65,6 +65,16 @@ Route::middleware('cache.headers:no_store;private')->group(function () {
     Route::put('/lupa-sandi', [PasswordOtpController::class, 'reset'])->name('password.otp.reset');
 });
 
+/* Bantuan Ayah & Bunda (D-110): open to everyone, so a parent who can't log in can still ask.
+   A logged-in parent's name and email are filled in. no_store: the page may show them. */
+Route::middleware('cache.headers:no_store;private')->group(function () {
+    Route::view('/halaman-bantuan', 'user.halaman_bantuan');
+    // "Kirim Pesan Bantuan": saved in help_messages (D-50, D-51)
+    Route::post('/halaman-bantuan', [HelpMessageController::class, 'store'])
+        ->middleware('throttle:10,1,bantuan')
+        ->name('help.store');
+});
+
 /* Halaman yang hanya dapat diakses akun Parent */
 // cache.headers no_store: the browser keeps no copy of logged-in pages, so after logout
 // the Back button can't show them again (D-32).
@@ -93,10 +103,6 @@ Route::middleware([EnsureUserRole::class . ':parent', 'cache.headers:no_store;pr
     Route::put('/edit-profil', [ParentProfileController::class, 'update'])->name('parent.profile.update');
     Route::view('/ubah-sandi', 'user.ubah_sandi');
     Route::put('/ubah-sandi', [ParentProfileController::class, 'updatePassword'])->name('parent.password.update');
-    Route::view('/halaman-bantuan', 'user.halaman_bantuan');
-    // "Kirim Pesan Bantuan": saved in help_messages (D-50, D-51)
-    Route::post('/halaman-bantuan', [HelpMessageController::class, 'store'])->name('help.store');
-
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
 

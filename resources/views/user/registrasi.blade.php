@@ -158,6 +158,25 @@
             <p id="err-cpass" class="error-msg hidden text-red-500 text-[10px] mt-1 font-medium"></p>
           </div>
 
+          <!-- Persetujuan (D-100): wajib dicentang; dicek juga di server (RegisteredUserController, "accepted") -->
+          <div class="mb-4">
+            <label for="terms" class="flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" id="terms" name="terms" value="1" @checked(old('terms')) class="w-4 h-4 flex-shrink-0 cursor-pointer" style="accent-color: #10B981; margin-top: 2px">
+              <span class="text-[11px] text-slate-500 leading-relaxed">
+                Saya telah membaca dan menyetujui
+                <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="text-[#10B981] font-semibold hover:underline">Ketentuan Layanan</a> dan
+                <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="text-[#10B981] font-semibold hover:underline">Kebijakan Privasi</a> BaliHabit,
+                termasuk pemrosesan data anak yang saya daftarkan.
+              </span>
+            </label>
+            <p id="err-terms" class="error-msg hidden text-red-500 text-[10px] mt-1 font-medium"></p>
+            @error('terms')
+            <p class="text-red-500 text-[10px] mt-1 font-medium">
+                {{ $message }}
+            </p>
+            @enderror
+          </div>
+
           <button type="submit" class="w-full bg-[#10B981] text-white font-bold py-3 rounded-xl hover:bg-[#059669] transition shadow-sm text-sm cursor-pointer">
             Daftar
           </button>
@@ -178,6 +197,11 @@
             <span class="text-xs font-bold text-[#1F2937]">Google</span>
           </a>
         </div>
+        <p class="text-[10px] text-slate-400 text-center leading-relaxed mt-2">
+          Dengan mendaftar melalui Google, Anda menyetujui
+          <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="text-[#10B981] font-semibold hover:underline">Ketentuan Layanan</a> dan
+          <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="text-[#10B981] font-semibold hover:underline">Kebijakan Privasi</a>.
+        </p>
 
         <div class="text-center mt-4">
           <p class="text-xs text-[#1F2937]">
@@ -187,14 +211,6 @@
 
       </div>
 
-      <!-- Teks Footer Syarat Ketentuan -->
-      <div class="mt-8 text-center max-w-xs mx-auto md:hidden">
-        <p class="text-[11px] text-slate-400 leading-relaxed">
-          Dengan mendaftar, Anda menyetujui
-          <a href="{{ route('terms') }}" class="text-[#10B981] font-semibold">Syarat Ketentuan</a> &
-          <a href="{{ route('privacy') }}" class="text-[#10B981] font-semibold">Privasi</a>.
-        </p>
-      </div>
 
     </div>
   </main>
@@ -320,6 +336,13 @@
       } else if (password !== confirmPassword) {
         document.getElementById('err-cpass').innerText = "Kata sandi tidak cocok.";
         document.getElementById('err-cpass').classList.remove('hidden');
+        isValid = false;
+      }
+
+      // 5. Persetujuan Ketentuan Layanan dan Kebijakan Privasi (D-100)
+      if (!document.getElementById('terms').checked) {
+        document.getElementById('err-terms').innerText = "Centang persetujuan Ketentuan Layanan dan Kebijakan Privasi terlebih dahulu.";
+        document.getElementById('err-terms').classList.remove('hidden');
         isValid = false;
       }
 

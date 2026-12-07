@@ -159,7 +159,7 @@
         <!-- Input Nomor Telepon -->
         <div>
           <label class="block text-sm font-bold text-[#1F2937] mb-2">
-            Nomor WhatsApp / Telepon
+            Nomor WhatsApp / Telepon <span class="text-red-500">*</span>
           </label>
           <div class="flex border {{ $errors->has('no_telepon') ? 'border-red-200' : 'border-gray-200' }} rounded-xl overflow-hidden focus-within:border-[#10B981] focus-within:ring-1 focus-within:ring-[#10B981] transition shadow-sm">
             <div class="bg-gray-50 px-4 flex items-center justify-center border-r border-gray-200 select-none">
@@ -167,10 +167,9 @@
                <span class="text-sm font-bold text-slate-700">+62</span>
             </div>
             {{-- Disimpan sebagai 62xxxxxxxxx; di sini ditampilkan tanpa awalan 62 karena "+62" sudah ada di kotak kiri --}}
-            <input type="tel" name="no_telepon" value="{{ preg_replace('/^62/', '', (string) old('no_telepon', auth()->user()->no_tlp)) }}" placeholder="812-3456-7890" class="flex-1 w-full {{ $errors->has('no_telepon') ? 'bg-red-50' : 'bg-white' }} px-4 py-3.5 text-sm text-slate-800 font-medium focus:outline-none placeholder:text-slate-400">
+            <input type="tel" id="inputNoTelepon" name="no_telepon" value="{{ preg_replace('/^62/', '', (string) old('no_telepon', auth()->user()->no_tlp)) }}" placeholder="812-3456-7890" class="flex-1 w-full {{ $errors->has('no_telepon') ? 'bg-red-50' : 'bg-white' }} px-4 py-3.5 text-sm text-slate-800 font-medium focus:outline-none placeholder:text-slate-400">
           </div>
           <p id="err-no_telepon" class="text-xs text-red-500 mt-1 font-medium {{ $errors->has('no_telepon') ? '' : 'hidden' }}">{{ $errors->first('no_telepon') }}</p>
-          <p class="text-xs text-slate-400 mt-2">Untuk ringkasan kebiasaan harian via WhatsApp.</p>
         </div>
 
         <!-- ================= TOMBOL AKSI ================= -->
@@ -390,10 +389,23 @@
       radio.addEventListener('change', function () { errGender.classList.add('hidden'); });
     });
 
-    // Modal Konfirmasi Simpan (hanya muncul jika nama sudah diisi dan Ayah/Ibu dipilih)
+    // Nomor telepon wajib diisi (D-106): pesan merah hilang begitu mulai diketik
+    const inputTelepon = document.getElementById('inputNoTelepon');
+    const errTelepon = document.getElementById('err-no_telepon');
+    inputTelepon.addEventListener('input', function () {
+      if (inputTelepon.value.trim() !== '') errTelepon.classList.add('hidden');
+    });
+
+    // Modal Konfirmasi Simpan (hanya muncul jika nama, Ayah/Ibu dan nomor telepon sudah diisi)
     document.getElementById('formEditProfil').addEventListener('submit', function(e) {
       e.preventDefault();
       let valid = true;
+      if (inputTelepon.value.trim() === '') {
+        errTelepon.textContent = 'Nomor telepon wajib diisi.';
+        errTelepon.classList.remove('hidden');
+        inputTelepon.focus();
+        valid = false;
+      }
       if (!document.querySelector('input[name="gender"]:checked')) {
         errGender.textContent = 'Pilih Ayah atau Ibu.';
         errGender.classList.remove('hidden');

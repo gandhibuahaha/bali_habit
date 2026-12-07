@@ -89,6 +89,11 @@
           <p class="w-full bg-emerald-50 border border-emerald-100 text-[#10B981] text-[13px] font-bold rounded-[12px] px-4 py-3 mb-5">{{ session('status') }}</p>
         @endif
 
+        {{-- Failed login: one message for any wrong email/password, above the form so it doesn't point at either box --}}
+        @error('login')
+          <p class="w-full bg-red-50 border border-red-100 text-red-500 text-[13px] font-bold rounded-[12px] px-4 py-3 mb-5">{{ $message }}</p>
+        @enderror
+
         <!-- Form Login -->
         <form id="loginAdminForm" action="{{ route('admin.login.store') }}" method="POST" class="w-full flex flex-col gap-5">
           @csrf
@@ -104,6 +109,7 @@
                 type="email" 
                 id="email"
                 name="email"
+                value="{{ old('email') }}"
                 placeholder="admin@balihabit.id"
                 class="bg-transparent w-full outline-none text-[13.5px] text-[#0F172A] ml-3 placeholder:text-slate-400 font-medium"
               >

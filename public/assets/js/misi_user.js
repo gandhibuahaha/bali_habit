@@ -47,7 +47,7 @@ function applyMissionSnapshot(snapshot) {
 /**
  * The popup after a finished try, with our texts (D-66). `snapshot.reward` = {gained, full}
  * comes only with the answer that finished the try:
- * - stars gained: "+N Bintang Diperoleh!", then "Semua Misi Hari Ini…" when every mission
+ * - stars gained: "+N Bintang Diperoleh!", then "Semua Misi Kebaikan…" when every mission
  *   was Sudah in this try, else "Kamu menyelesaikan x dari y misi!";
  * - +0 and the story already full: straight to Rekap, which shows "Bintang Sudah Penuh" (D-29);
  * - +0 not full: "+0 Bintang, Ayo coba lagi";
@@ -67,6 +67,12 @@ function showMissionSuccess(snapshot) {
   ['reward-gained', 'reward-zero', 'reward-finished'].forEach(id => {
     document.getElementById(id)?.classList.toggle('hidden', id !== version);
   });
+
+  // The chip says "Misi Selesai!" only when at least one mission is "Sudah" in this try;
+  // a try of only "Belum" says "Percobaan Selesai!" (D-110).
+  const sudahCount = Object.values(missionAnswers).filter(answer => answer === true).length;
+  const label = document.getElementById('success-label');
+  if (label) label.textContent = sudahCount > 0 ? 'Misi Selesai!' : 'Percobaan Selesai!';
 
   if (version === 'reward-gained') {
     const done = Number(snapshot.done_count) || 0;
@@ -222,7 +228,10 @@ function updateMissionPage(updateDefaultStatus = true) {
   if (belumButton) belumButton.classList.toggle('ring-orange-300', hasAnswer && currentAnswer === false);
 
   if (updateDefaultStatus) {
-    if (hasAnswer) {
+    if (attemptCompleted) {
+      // A finished try can't be changed (D-110); "Ulangi Misi" starts a new one.
+      setMissionStatus('Percobaan ini sudah selesai.');
+    } else if (hasAnswer) {
       setMissionStatus(`Jawaban tersimpan: ${currentAnswer ? 'Sudah' : 'Belum'}. Kamu dapat mengubahnya.`);
     } else {
       setMissionStatus('Pilih Sudah, Belum, atau Nanti Saja.');
@@ -328,14 +337,14 @@ async function restartMission() {
       popup.classList.remove('flex');
     }
   } catch (error) {
-    requestError = error.message || 'Attempt baru gagal dimulai. Silakan coba lagi.';
+    requestError = error.message || 'Percobaan baru gagal dimulai. Silakan coba lagi.';
   } finally {
     missionRequestInProgress = false;
     updateMissionPage(!requestError);
     if (requestError) {
       setMissionStatus(requestError, true);
     } else {
-      setMissionStatus('Attempt baru dimulai. Silakan kerjakan misi dari awal.');
+      setMissionStatus('Percobaan baru dimulai. Silakan kerjakan misi dari awal.');
     }
   }
 }

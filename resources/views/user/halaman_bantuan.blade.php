@@ -8,10 +8,17 @@
 </head>
 <body class="bg-[#F8F7F4] text-[#1F2937] min-h-screen flex flex-col justify-between selection:bg-emerald-100 selection:text-emerald-800">
 
+  {{-- Open to everyone (D-110). A logged-in parent gets their name and email filled in and
+       goes back to Beranda Orang Tua; anyone else types both and goes back to the public Beranda. --}}
+  @php
+    $parent = auth()->user()?->role === 'parent' ? auth()->user() : null;
+    $homeUrl = $parent ? url('/dashboard') : url('/');
+  @endphp
+
   <!-- ================= NAVBAR / HEADER ================= -->
   <header class="w-full py-5 px-6 sm:px-8 bg-white border-b border-slate-100 flex items-center sticky top-0 z-50">
     <!-- Kiri: Logo & Label -->
-    <a href="{{ url('/dashboard') }}" class="flex items-center gap-2.5 hover:opacity-80 transition">
+    <a href="{{ $homeUrl }}" class="flex items-center gap-2.5 hover:opacity-80 transition">
       <div class="w-8 h-8 bg-emerald-50 rounded-full flex items-center justify-center border border-emerald-100 overflow-hidden p-0.5">
         <img src="{{ asset('assets/images/logo.png') }}" alt="Logo BaliHabit" class="w-full h-full rounded-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=B+H&color=10B981&background=ecfdf5'"/>
       </div>
@@ -24,11 +31,11 @@
 
   <!-- ================= TOMBOL KEMBALI KIRI ATAS ================= -->
   <div class="w-full px-6 sm:px-8 pt-6 md:pt-8">
-    <a href="javascript:history.back()" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-[#10B981] transition cursor-pointer w-fit">
+    <a href="{{ $homeUrl }}" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-[#10B981] transition cursor-pointer w-fit">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
       </svg>
-      Kembali
+      Kembali ke Beranda
     </a>
   </div>
 
@@ -134,16 +141,16 @@
       <form id="helpForm" action="{{ route('help.store') }}" method="POST" novalidate class="space-y-4">
         @csrf
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Nama Lengkap (diisi dari akun, boleh diubah) -->
+          <!-- Nama Lengkap (orang tua yang masuk: diisi dari akun, boleh diubah) -->
           <div>
             <label for="parentName" class="block text-[11px] font-bold text-[#1F2937] mb-1">Nama Ayah / Bunda</label>
-            <input type="text" id="parentName" name="nama" value="{{ old('nama', auth()->user()->name) }}" maxlength="100" placeholder="Contoh: Ibu Lestari" class="w-full {{ $errors->has('nama') ? 'bg-red-50 border-red-200' : 'bg-[#F6F5F2] border-transparent' }} border rounded-xl px-4 py-3 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition placeholder:text-slate-400">
+            <input type="text" id="parentName" name="nama" value="{{ old('nama', $parent?->name) }}" maxlength="100" placeholder="Contoh: Ibu Lestari" class="w-full {{ $errors->has('nama') ? 'bg-red-50 border-red-200' : 'bg-[#F6F5F2] border-transparent' }} border rounded-xl px-4 py-3 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition placeholder:text-slate-400">
             <p id="err-nama" class="text-xs text-red-500 mt-1 font-medium {{ $errors->has('nama') ? '' : 'hidden' }}">{{ $errors->first('nama') }}</p>
           </div>
-          <!-- Email Kontak (diisi dari akun, boleh diubah) -->
+          <!-- Email Kontak (orang tua yang masuk: diisi dari akun, boleh diubah) -->
           <div>
             <label for="parentEmail" class="block text-[11px] font-bold text-[#1F2937] mb-1">Email Aktif</label>
-            <input type="email" id="parentEmail" name="email" value="{{ old('email', auth()->user()->email) }}" maxlength="150" placeholder="email@example.com" class="w-full {{ $errors->has('email') ? 'bg-red-50 border-red-200' : 'bg-[#F6F5F2] border-transparent' }} border rounded-xl px-4 py-3 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition placeholder:text-slate-400">
+            <input type="email" id="parentEmail" name="email" value="{{ old('email', $parent?->email) }}" maxlength="150" placeholder="email@example.com" class="w-full {{ $errors->has('email') ? 'bg-red-50 border-red-200' : 'bg-[#F6F5F2] border-transparent' }} border rounded-xl px-4 py-3 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition placeholder:text-slate-400">
             <p id="err-email" class="text-xs text-red-500 mt-1 font-medium {{ $errors->has('email') ? '' : 'hidden' }}">{{ $errors->first('email') }}</p>
           </div>
         </div>

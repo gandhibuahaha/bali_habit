@@ -77,7 +77,8 @@ class ChildController extends Controller
             Storage::disk('public')->delete($oldPhoto);
         }
 
-        return redirect()->route('children.index');
+        return redirect()->route('children.index')
+            ->with('status', "Profil {$child->name} berhasil diperbarui."); // green message on Anak Saya (D-110)
     }
 
     public function destroy(Request $request, int $child): RedirectResponse
@@ -85,9 +86,11 @@ class ChildController extends Controller
         // Soft delete: the child disappears from every parent page, but the row,
         // its progress, badges and photo are kept so the admin can still see the
         // child as "Nonaktif".
-        $this->findOwned($request, $child)->delete();
+        $child = $this->findOwned($request, $child);
+        $child->delete();
 
-        return redirect()->route('children.index');
+        return redirect()->route('children.index')
+            ->with('status', "Profil {$child->name} sudah dihapus."); // green message on Anak Saya (D-110)
     }
 
     private function findOwned(Request $request, int $id): Child

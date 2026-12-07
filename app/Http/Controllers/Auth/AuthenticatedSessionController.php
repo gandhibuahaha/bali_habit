@@ -89,11 +89,12 @@ class AuthenticatedSessionController extends Controller
             Auth::guard('web')->validate($credentials);
         }
 
+        // One message for every failure (wrong email, wrong password, or both), shown above
+        // the form, not under the email box, so it never hints which part was wrong.
+        // The typed email is sent back to refill the box; the password never is.
         if (! $allowed || ! Auth::guard('web')->attempt($credentials)) {
             return back()
-                ->withErrors([
-                    'email' => 'Email atau kata sandi tidak sesuai atau akun tidak diizinkan sebagai administrator.',
-                ])
+                ->withErrors(['login' => 'Informasi login salah.'])
                 ->onlyInput('email');
         }
 
@@ -305,9 +306,8 @@ class AuthenticatedSessionController extends Controller
                 ->with('status', 'Anda telah keluar dari Admin Panel.');
         }
 
-        // Parent kembali ke halaman utama.
-        return redirect()
-            ->route('home')
-            ->with('status', 'Anda telah keluar dari akun.');
+        // Parent kembali ke halaman utama, tanpa pesan: Beranda publik tidak menampilkan
+        // pesan, jadi "Anda telah keluar dari akun." tidak pernah terlihat (D-110).
+        return redirect()->route('home');
     }
 }

@@ -80,6 +80,22 @@ class User extends Authenticatable
     }
 
     /**
+     * What a parent still has to fill in (D-105): `gender` (Ayah/Ibu), `phone`, `password`
+     * (accounts made by Google sign-in have none). The "Profil belum lengkap" box on Profil
+     * and Beranda lists these until the result is empty.
+     *
+     * @return list<'gender'|'phone'|'password'>
+     */
+    public function missingProfileItems(): array
+    {
+        return array_keys(array_filter([
+            'gender' => ! in_array($this->gender, ['male', 'female'], true),
+            'phone' => blank($this->no_tlp),
+            'password' => blank($this->password),
+        ]));
+    }
+
+    /**
      * Initials for an avatar: the first letter of up to 2 words, e.g. "Ni Luh Sari" -> "NL".
      */
     public static function initialsOf(string $name): string

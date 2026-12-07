@@ -130,7 +130,7 @@ class MissionProgressService
 
             // A completed attempt is immutable. To answer again, the child must start a new attempt.
             if ($attempt->status === 'completed') {
-                abort(409, 'Attempt ini sudah selesai. Gunakan tindakan Ulangi Misi untuk memulai attempt baru.');
+                abort(409, 'Percobaan ini sudah selesai. Tekan Ulangi Misi untuk mencoba lagi.');
             }
 
             $now = now();

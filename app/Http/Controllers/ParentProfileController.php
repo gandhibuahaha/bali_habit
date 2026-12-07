@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -24,7 +27,7 @@ class ParentProfileController extends Controller
             // Ayah / Ibu (D-75), the same choice as sign-up (D-59)
             'gender' => ['required', 'in:male,female'],
             'no_telepon' => [
-                'nullable',
+                'required',   // D-106
                 'regex:/^62[0-9]{8,11}$/',
                 Rule::unique('users', 'no_tlp')->ignore($user->user_id, 'user_id'),
             ],
@@ -34,6 +37,7 @@ class ParentProfileController extends Controller
             'nama_lengkap.max' => 'Nama lengkap maksimal 100 karakter.',
             'gender.required' => 'Pilih Ayah atau Ibu.',
             'gender.in' => 'Pilih Ayah atau Ibu.',
+            'no_telepon.required' => 'Nomor telepon wajib diisi.',
             'no_telepon.regex' => 'Nomor telepon tidak valid. Contoh: 812-3456-7890.',
             'no_telepon.unique' => 'Nomor telepon sudah dipakai akun lain.',
             'foto_profil.image' => 'Format file harus JPG atau PNG.',
@@ -92,8 +96,24 @@ class ParentProfileController extends Controller
         ]);
 
         $user = $request->user();
-        $user->password = $data['new_password'];
+        /** @var \Illuminate\Auth\SessionGuard $guard */
+        $guard = Auth::guard('web');
+        // This browser was logged in with "Ingat sesi saya" ticked: it gets a new cookie below.
+        $remembered = $request->cookies->has($guard->getRecallerName());
+
+        $user->password = $data['new_password'];             // the User model hashes it
+        $user->setRememberToken(Str::random(60));            // "Ingat sesi saya" cookies on other devices stop working
         $user->save();
+
+        // Log this account out on every other device; this browser stays logged in.
+        DB::table('sessions')
+            ->where('user_id', $user->user_id)
+            ->where('id', '!=', $request->session()->getId())
+            ->delete();
+
+        if ($remembered) {
+            $guard->login($user, true);   // fresh 30-day cookie with the new token
+        }
 
         return redirect('/profil-orangtua')->with('status', 'Kata sandi berhasil diubah.');
     }

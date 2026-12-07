@@ -57,6 +57,11 @@
       <p class="text-slate-500 text-sm md:text-base leading-relaxed">Kelola profil anak dan dampingi perkembangan kebiasaan baik mereka.</p>
     </header>
 
+    {{-- After Edit Anak or deleting a child (D-110) --}}
+    @if (session('status'))
+      <p class="bg-emerald-50 border border-emerald-100 text-[#10B981] text-sm font-bold rounded-2xl px-4 py-3 mb-6 max-w-2xl" role="status">{{ session('status') }}</p>
+    @endif
+
     <!-- GRID KARTU ANAK (1 Kolom HP, 2 Kolom Tablet, 3 Kolom Desktop) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
 

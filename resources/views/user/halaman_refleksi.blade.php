@@ -56,7 +56,7 @@
     <div class="flex justify-between items-center mb-6">
       <a href="{{ url('/halaman-baca') }}" class="inline-flex items-center gap-2 text-slate-500 hover:text-[#10B981] font-bold text-sm transition cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
-        Kembali Kecerita
+        Kembali ke Cerita
       </a>
       @php $isGirl = $child->gender === 'female'; @endphp
       {{-- Foto anak yang dipilih; tanpa foto: emoji sesuai jenis kelamin --}}
@@ -88,7 +88,8 @@
 
       <div class="flex justify-between items-center mb-3">
         <h2 class="font-extrabold text-base md:text-lg text-[#1F2937] flex items-center gap-1.5">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-yellow-500"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
+          {{-- A check mark, not a star: Refleksi gives no stars (D-109) --}}
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-[#10B981]"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           Skor: {{ $lastTry['correct'] }}/{{ $lastTry['total'] }} Tepat ({{ $lastTry['percent'] }}%)
         </h2>
         <span class="bg-yellow-50 text-yellow-800 text-xs font-extrabold px-3 py-1.5 rounded-full border border-yellow-100">
@@ -98,8 +99,11 @@
 
       <div class="bg-slate-50 rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-slate-600 border border-slate-100/80">
         <span class="text-base">😊</span>
+        {{-- Same 3 levels as the chip: Sempurna 100%, Bagus 50–99%, Terus Belajar below 50% (D-109) --}}
         @if ($lastTry['percent'] === 100)
           <p class="leading-relaxed">Hebat! Pemahaman {{ $child->short_name }} tentang pesan cerita "{{ $storyTitle }}" sangat baik.</p>
+        @elseif ($lastTry['percent'] >= 50)
+          <p class="leading-relaxed">Bagus! {{ $child->short_name }} sudah memahami sebagian besar pesan cerita "{{ $storyTitle }}". Yuk, bahas lagi pertanyaan yang belum tepat bersama.</p>
         @else
           <p class="leading-relaxed">{{ $child->short_name }} sudah berusaha! Yuk, baca ceritanya lagi bersama untuk memahami pesannya.</p>
         @endif
@@ -144,6 +148,14 @@
       Lanjut ke Misi
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
     </button>
+
+    {{-- Refleksi already saved in this story run (Misi is open, step 3): go on without a new try,
+         e.g. after "Jawab Lagi" closed the score popup (D-110) --}}
+    @if ($misiOpen)
+      <a href="{{ url('/halaman-misi') }}" class="mt-3 block text-center text-xs font-bold text-slate-400 hover:text-[#10B981] transition cursor-pointer">
+        Langsung ke Misi tanpa menjawab lagi
+      </a>
+    @endif
 
     @else
     <!-- Cerita ini belum punya pertanyaan refleksi: tidak ada yang disimpan -->

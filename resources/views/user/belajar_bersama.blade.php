@@ -144,8 +144,8 @@
           </div>
         @empty
           <div class="col-span-2 md:col-span-3 lg:col-span-4 bg-white border border-dashed border-gray-200 rounded-[1.5rem] p-8 text-center">
-            <p class="font-bold text-slate-600 text-sm">Belum ada cerita yang dipublikasikan.</p>
-            <p class="text-slate-400 text-xs mt-1">Cerita akan muncul di sini setelah admin mengubah statusnya menjadi Published.</p>
+            <p class="font-bold text-slate-600 text-sm">Belum ada cerita yang bisa dibaca.</p>
+            <p class="text-slate-400 text-xs mt-1">Cerita baru akan muncul di sini. Silakan kembali lagi nanti, ya!</p>
           </div>
         @endforelse
       </div>

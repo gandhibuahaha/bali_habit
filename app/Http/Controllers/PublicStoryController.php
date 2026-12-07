@@ -7,11 +7,15 @@ use Illuminate\View\View;
 
 class PublicStoryController extends Controller
 {
-    /** Beranda publik menampilkan maksimal dua cerita Published. */
+    /**
+     * Beranda publik menampilkan maksimal dua cerita Published.
+     * "Cerita Pilihan" only shows stories that have pages, so it never features an empty one (D-109).
+     */
     public function home(): View
     {
         $featuredStories = Story::query()
             ->where('status', 'active')
+            ->has('pages')
             ->withCount('pages')
             ->orderBy('story_order')
             ->limit(2)

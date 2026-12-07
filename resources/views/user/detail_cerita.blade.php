@@ -102,13 +102,16 @@
               style="background-image: url('{{ asset('storage/' . $story->cover_image) }}');"
             @endif
           ></div>
-          <div class="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-lg backdrop-blur-sm">Hal {{ $previewPage?->page_number ?? '-' }}</div>
+          @if ($previewPage)
+            <div class="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-lg backdrop-blur-sm">Hal 1</div>
+          @endif
         </div>
 
         <!-- Konten Bahasa -->
         <div class="flex-grow flex flex-col gap-4">
           <div class="flex justify-between items-center border-b border-gray-100 pb-2">
-            <span class="text-[#10B981] font-bold text-xs">Halaman {{ $previewPage?->page_number ?? '-' }} dari {{ $story->pages_count }}</span>
+            {{-- No pages yet: "Belum ada halaman" instead of "Halaman - dari 0" (D-109) --}}
+            <span class="text-[#10B981] font-bold text-xs">{{ $previewPage ? "Halaman 1 dari {$story->pages_count}" : 'Belum ada halaman' }}</span>
             <span class="text-slate-400 text-[10px] uppercase font-bold tracking-wider">Preview</span>
           </div>
 
@@ -148,7 +151,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
               </button>
             </div>
-            <p id="teks-inggris" class="text-slate-600 text-[11px] italic leading-relaxed">{{ $previewPage?->english_text ?: 'English preview is not available yet.' }}</p>
+            <p id="teks-inggris" class="text-slate-600 text-[11px] italic leading-relaxed">{{ $previewPage?->english_text ?: 'Preview Bahasa Inggris belum tersedia.' }}</p>
           </div>
 
         </div>

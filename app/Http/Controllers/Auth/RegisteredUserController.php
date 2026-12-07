@@ -18,6 +18,8 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'string', 'min:8', 'regex:/[0-9]/', 'regex:/[A-Z]/', 'confirmed'],
             // "Ayah" or "Ibu": for the dashboard greeting (D-59)
             'gender' => ['required', 'in:male,female'],
+            // Agreement to Ketentuan Layanan and Kebijakan Privasi (D-100); not saved, only required.
+            'terms' => ['accepted'],
         ], [
             'email.unique' => 'Email sudah terdaftar. Gunakan email lain atau masuk ke akun Anda.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
@@ -25,6 +27,7 @@ class RegisteredUserController extends Controller
             'password.regex' => 'Kata sandi harus berisi minimal 1 angka dan 1 huruf kapital.',
             'gender.required' => 'Pilih Ayah atau Ibu.',
             'gender.in' => 'Pilih Ayah atau Ibu.',
+            'terms.accepted' => 'Centang persetujuan Ketentuan Layanan dan Kebijakan Privasi terlebih dahulu.',
         ]);
 
         // Username dibuat oleh Backend karena form GitHub tidak meminta username

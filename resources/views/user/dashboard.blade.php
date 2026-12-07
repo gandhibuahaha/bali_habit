@@ -58,6 +58,9 @@
       <p class="text-slate-500 text-sm md:text-base">Mari dampingi perjalanan kebiasaan baik anak.</p>
     </header>
 
+    {{-- Until Ayah/Ibu, phone and password are all set (D-105) --}}
+    <x-profile-reminder class="mb-8" />
+
     <!-- PEMBAGIAN LAYAR (GRID: 1 Kolom di Mobile, 3 Kolom di Desktop) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
@@ -112,7 +115,7 @@
           </div>
           @empty
           <!-- Belum ada anak: tampilkan kartu Tambah Anak -->
-          <a href="{{ url('/tambah-anak') }}" class="border-2 border-dashed border-[#10B981]/30 bg-emerald-50/30 rounded-[2rem] p-6 hover:bg-emerald-50/80 transition-colors flex flex-col items-center justify-center text-center h-full min-h-[200px] group cursor-pointer">
+          <a href="{{ url('/tambah-anak') }}?from=dashboard" class="border-2 border-dashed border-[#10B981]/30 bg-emerald-50/30 rounded-[2rem] p-6 hover:bg-emerald-50/80 transition-colors flex flex-col items-center justify-center text-center h-full min-h-[200px] group cursor-pointer">
             <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-[#10B981] group-hover:scale-110 transition-transform duration-300 shadow-sm mb-4">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
             </div>
@@ -149,7 +152,7 @@
             @php
               $verb = [
                 'story' => 'menyelesaikan cerita',
-                'mission' => 'menyelesaikan misi cerita',
+                'mission' => 'mengerjakan misi cerita',   // each try, with "(2/3 Sudah)" (D-109)
                 'reflection' => 'mengisi refleksi cerita',
                 'badge' => 'mendapatkan lencana',
               ][$activity['type']];
@@ -157,7 +160,7 @@
             {{-- Kalimat lengkap, boleh turun ke baris berikutnya (tidak dipotong "…") --}}
             <div class="min-w-0 flex-1">
               <p class="text-[13px] md:text-sm text-[#1F2937] leading-relaxed" style="overflow-wrap: anywhere">
-                <span class="font-extrabold">{{ $activity['child'] }}</span> {{ $verb }} "{{ $activity['subject'] }}"
+                <span class="font-extrabold">{{ $activity['child'] }}</span> {{ $verb }} "{{ $activity['subject'] }}"@if ($activity['count']) ({{ $activity['count'] }})@endif
               </p>
               <p class="text-[11px] text-slate-400 mt-1 font-medium">{{ $activity['time_label'] }}</p>
             </div>
@@ -287,7 +290,7 @@
       $tourSteps = [
         ['title' => 'Tambah Profil Anak', 'text' => 'Buat profil untuk setiap anak, supaya kemajuan belajarnya tercatat sendiri-sendiri.', 'icon' => 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z'],
         ['title' => 'Belajar Bersama', 'text' => 'Baca cerita rakyat Bali bersama anak, jawab refleksi, lalu selesaikan misi kebiasaan baik.', 'icon' => 'M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25'],
-        ['title' => 'Kumpulkan Bintang', 'text' => 'Setiap misi yang selesai memberi bintang dan lencana. Pantau semuanya di Progress Anak.', 'icon' => 'M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z'],
+        ['title' => 'Kumpulkan Bintang', 'text' => 'Setiap misi yang ditandai "Sudah" memberi '.\App\Models\Child::STARS_PER_MISSION.' bintang. Kumpulkan bintang untuk membuka lencana, lalu pantau semuanya di Progress Anak.', 'icon' => 'M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z'],
       ];
     @endphp
     <x-mission-popup id="welcome-tour" label="Selamat Datang!" role="dialog" aria-modal="true" aria-labelledby="welcome-tour-title">
@@ -316,7 +319,7 @@
       <div class="flex gap-3 w-full">
         <button type="button" onclick="document.getElementById('welcome-tour').remove()" class="flex-1 bg-slate-50 text-slate-500 font-bold py-3.5 rounded-2xl hover:bg-slate-100 transition border border-slate-100 cursor-pointer">Lewati</button>
         <button type="button" id="tour-next" onclick="nextTourStep()" class="flex-1 bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl hover:bg-[#059669] transition shadow-md cursor-pointer">Lanjut</button>
-        <a id="tour-finish" href="{{ url('/tambah-anak') }}" class="hidden flex-1 bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl hover:bg-[#059669] transition shadow-md cursor-pointer text-sm">Tambah Anak</a>
+        <a id="tour-finish" href="{{ url('/tambah-anak') }}?from=dashboard" class="hidden flex-1 bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl hover:bg-[#059669] transition shadow-md cursor-pointer text-sm">Tambah Anak</a>
       </div>
     </x-mission-popup>
     <script>

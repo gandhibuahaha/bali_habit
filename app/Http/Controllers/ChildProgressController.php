@@ -171,7 +171,11 @@ class ChildProgressController extends Controller
             return $child;
         }
 
-        $this->startRun($child, $request);
+        // A ?cerita= that isn't a published story (typo, old link, unpublished) shows the
+        // "Pilih Cerita Dulu" popup instead of quietly opening the last story (D-109).
+        if (! $this->startRun($child, $request)) {
+            return $this->pickStoryFirst();
+        }
         $story = $this->runStory($child, self::STEP_BACA);
         if (! $story) {
             return $this->pickStoryFirst();
@@ -182,10 +186,13 @@ class ChildProgressController extends Controller
         $storageUrl = static fn (?string $path): string => $path ? asset('storage/'.ltrim($path, '/')) : '';
         $storyPages = $story->pages()
             ->get()
-            ->map(fn ($page) => [
+            ->values()
+            ->map(fn ($page, int $index) => [
                 'pageId' => (int) $page->page_id,
                 'pageNumber' => (int) $page->page_number,
-                'adegan' => 'Halaman '.$page->page_number,
+                // The page's place in the story (1, 2, 3, …), the same as the "4/5" counter.
+                // Not page_number: deleted pages leave gaps there (D-69), e.g. "Halaman 6" of 5 (D-110).
+                'adegan' => 'Halaman '.($index + 1),
                 'bali' => $page->balinese_text ?? '',
                 'indo' => $page->indonesian_text ?? '',
                 'eng' => $page->english_text ?? '',
@@ -294,6 +301,8 @@ class ChildProgressController extends Controller
             'questions' => $questions,
             'lastTry' => $lastTry,
             'result' => session('reflection_result'), // just saved: score popup, once (D-97)
+            // Refleksi already saved in this run: a "Langsung ke Misi" link without a new try (D-110)
+            'misiOpen' => $this->runStory($child, self::STEP_MISI) !== null,
         ]);
     }
 
@@ -363,17 +372,19 @@ class ChildProgressController extends Controller
         $childId = $child->child_id;
         $storyId = $story->story_id;
 
-        // "Cerita Selesai!" only once the kid has finished the Misi page (the last step)
-        // for this story at least once, whatever the answers.
-        $storyFinished = DB::table('mission_attempts')
+        // Rekap opens once the kid has finished the Misi page (every mission answered,
+        // whatever the answers) for this story at least once, or at step 4.
+        $missionsFinished = DB::table('mission_attempts')
             ->where('child_id', $childId)
             ->where('story_id', $storyId)
             ->where('status', 'completed')
             ->exists();
 
-        if (! $storyFinished && ! $this->runStory($child, self::STEP_REKAP)) {
+        if (! $missionsFinished && ! $this->runStory($child, self::STEP_REKAP)) {
             return $this->pickStoryFirst();
         }
+
+        $hasMissions = DB::table('missions')->where('story_id', $storyId)->exists();
 
         // Best Misi try: the most "Sudah"; the latest wins a tie.
         $bestMissionTry = Child::finishedMissionTries()
@@ -415,6 +426,10 @@ class ChildProgressController extends Controller
             ->where('story_id', $storyId)
             ->value('read_count');
 
+        // "Cerita Selesai!" once the last step is done: the Misi page finished at least once,
+        // or, for a story without missions, a finished read.
+        $storyFinished = $hasMissions ? $missionsFinished : $readCount > 0;
+
         // Just finished a Misi try that gave no stars because the story is full (D-29).
         $missionResult = session('mission_result');
         $showFullPopup = is_array($missionResult)
@@ -427,6 +442,7 @@ class ChildProgressController extends Controller
             'newBadges' => BadgePopup::take($childId), // "Lencana Baru!" popup, once (D-47, D-90)
             'readCount' => $readCount,
             'storyFinished' => $storyFinished,
+            'hasMissions' => $hasMissions,
             'storyId' => $storyId, // "Coba Lagi" opens this story's Baca page again
             'storyTitle' => $story->title,
             'storyStars' => $storyStars,
@@ -443,18 +459,24 @@ class ChildProgressController extends Controller
      * Picking a story (?cerita=<story_id> on Halaman Baca, from Belajar Bersama) starts
      * a story run at step 1 (D-31). Picking the same story again for the same child keeps
      * the steps already unlocked (so the browser's back button doesn't break the run).
-     * Only published stories can be picked.
+     * Only published stories can be picked: false for any other ?cerita= (D-109).
+     * Without ?cerita= the current run stays as it is (true).
      */
-    private function startRun(Child $child, Request $request): void
+    private function startRun(Child $child, Request $request): bool
     {
         $storyId = $request->query('cerita');
+        if ($storyId === null) {
+            return true;
+        }
         if (! is_string($storyId) || ! $this->publishedStories()->whereKey($storyId)->exists()) {
-            return;
+            return false;
         }
 
         if (! $this->runMatches($child->child_id, $storyId)) {
             $this->putRun($child->child_id, $storyId, self::STEP_BACA);
         }
+
+        return true;
     }
 
     /**

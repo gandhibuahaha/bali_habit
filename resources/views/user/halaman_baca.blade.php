@@ -105,10 +105,6 @@
             <span class="text-slate-300 text-[10px]">●</span>
             <span class="text-slate-500 text-[11px]">Basa Asli</span>
           </div>
-          <span class="text-[#10B981] text-[10px] font-bold flex items-center gap-1">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.24.035 3.315.119m-3.315-.119L11.25 15c4.221 3.849 8.25 6 8.25 6m-13.5-9c0 0 3.849-2.151 8.25-6" /></svg>
-            Basa Bali Alus
-          </span>
         </div>
 
         <div class="max-h-28 overflow-y-auto pr-2 mb-4 custom-scroll">
@@ -116,7 +112,7 @@
         </div>
 
         <div class="bg-slate-50/80 rounded-2xl p-2.5 flex items-center gap-3 border border-slate-100">
-          <button onclick="toggleAudio('bali')" class="w-10 h-10 bg-emerald-100 text-[#10B981] rounded-full flex items-center justify-center flex-shrink-0 cursor-pointer hover:bg-emerald-200 transition">
+          <button type="button" id="btn-audio-bali" onclick="toggleAudio('bali')" class="w-10 h-10 bg-emerald-100 text-[#10B981] rounded-full flex items-center justify-center flex-shrink-0 cursor-pointer hover:bg-emerald-200 transition">
             <svg id="icon-play-bali" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 ml-0.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L8.029 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" /></svg>
             <svg id="icon-pause-bali" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 hidden"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5" /></svg>
           </button>
@@ -130,7 +126,7 @@
           <span id="time-bali" class="text-[10px] font-medium text-slate-400 w-16 text-center">0:00 / 0:00</span>
           <div class="flex items-center gap-1.5 text-[#10B981] text-[10px] font-bold px-2 border-l border-gray-200">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
-            Suara Guru
+            <span id="audio-tag-bali">Dengarkan</span>
           </div>
         </div>
       </div>
@@ -143,7 +139,6 @@
             <span class="text-slate-300 text-[10px]">●</span>
             <span class="text-slate-500 text-[11px]">Nasional</span>
           </div>
-          <span class="text-slate-500 text-[10px] font-medium">Terjemahan Resmi</span>
         </div>
 
         <div class="max-h-28 overflow-y-auto pr-2 mb-4 custom-scroll">
@@ -151,7 +146,7 @@
         </div>
 
         <div class="bg-slate-50/80 rounded-2xl p-2.5 flex items-center gap-3 border border-slate-100">
-          <button onclick="toggleAudio('indo')" class="w-10 h-10 bg-emerald-100 text-[#10B981] rounded-full flex items-center justify-center flex-shrink-0 cursor-pointer hover:bg-emerald-200 transition">
+          <button type="button" id="btn-audio-indo" onclick="toggleAudio('indo')" class="w-10 h-10 bg-emerald-100 text-[#10B981] rounded-full flex items-center justify-center flex-shrink-0 cursor-pointer hover:bg-emerald-200 transition">
             <svg id="icon-play-indo" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 ml-0.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L8.029 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" /></svg>
             <svg id="icon-pause-indo" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 hidden"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5" /></svg>
           </button>
@@ -165,7 +160,7 @@
           <span id="time-indo" class="text-[10px] font-medium text-slate-400 w-16 text-center">0:00 / 0:00</span>
           <div class="flex items-center gap-1.5 text-[#10B981] text-[10px] font-bold px-2 border-l border-gray-200">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
-            Audio Edukasi
+            <span id="audio-tag-indo">Dengarkan</span>
           </div>
         </div>
       </div>
@@ -178,7 +173,6 @@
             <span class="text-slate-300 text-[10px]">●</span>
             <span class="text-slate-500 text-[11px]">Global</span>
           </div>
-          <span class="text-slate-500 text-[10px] font-medium">Kids English</span>
         </div>
 
         <div class="max-h-28 overflow-y-auto pr-2 mb-4 custom-scroll">
@@ -186,7 +180,7 @@
         </div>
 
         <div class="bg-slate-50/80 rounded-2xl p-2.5 flex items-center gap-3 border border-slate-100">
-          <button onclick="toggleAudio('eng')" class="w-10 h-10 bg-emerald-100 text-[#10B981] rounded-full flex items-center justify-center flex-shrink-0 cursor-pointer hover:bg-emerald-200 transition">
+          <button type="button" id="btn-audio-eng" onclick="toggleAudio('eng')" class="w-10 h-10 bg-emerald-100 text-[#10B981] rounded-full flex items-center justify-center flex-shrink-0 cursor-pointer hover:bg-emerald-200 transition">
             <svg id="icon-play-eng" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 ml-0.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L8.029 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" /></svg>
             <svg id="icon-pause-eng" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 hidden"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5" /></svg>
           </button>
@@ -200,7 +194,7 @@
           <span id="time-eng" class="text-[10px] font-medium text-slate-400 w-16 text-center">0:00 / 0:00</span>
           <div class="flex items-center gap-1.5 text-[#10B981] text-[10px] font-bold px-2 border-l border-gray-200">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
-            Native Audio
+            <span id="audio-tag-eng">Dengarkan</span>
           </div>
         </div>
       </div>

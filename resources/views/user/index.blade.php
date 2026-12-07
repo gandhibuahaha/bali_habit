@@ -67,7 +67,7 @@
         </h1>
 
         <p class="text-[13px] sm:text-base text-slate-200 mb-8 sm:mb-10 max-w-xl leading-relaxed opacity-90">
-          Cerita interaktif budi pekerti Bali & misi bintang harian untuk anak usia 2–9 tahun.
+          Cerita interaktif budi pekerti Bali & misi kebaikan berbintang untuk anak usia 2–9 tahun.
         </p>
 
         {{-- Logged-in parent: Belajar Bersama (Anak Saya first if no kid is picked); others: Registrasi --}}
@@ -162,7 +162,7 @@
           Orang tua dapat melihat perkembangan aktivitas anak, pencapaian bintang, dan lencana yang diperoleh.
         </p>
         <a href="{{ url('/registrasi') }}" class="px-6 py-2 md:py-3 rounded-full bg-[#10B981] text-white font-semibold text-sm hover:bg-[#059669] transition shadow-sm">
-          Masuk sebagai Orang Tua
+          Daftar sebagai Orang Tua
         </a>
       </div>
     </div>

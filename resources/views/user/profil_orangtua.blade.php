@@ -62,6 +62,9 @@
       <p class="bg-emerald-50 border border-emerald-100 text-[#10B981] text-sm font-bold rounded-2xl px-4 py-3 mb-4">{{ session('status') }}</p>
     @endif
 
+    {{-- Until Ayah/Ibu, phone and password are all set (D-105) --}}
+    <x-profile-reminder class="mb-4" />
+
     <!-- SECTION KARTU PENGATURAN -->
     <div class="space-y-4">
 

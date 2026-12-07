@@ -83,16 +83,23 @@
 
     <!-- TEKS UCAPAN SELAMAT -->
     <div class="text-center mb-8 px-2">
-      {{-- "Cerita Selesai!" hanya kalau Halaman Misi cerita ini sudah pernah diselesaikan --}}
+      {{-- "Cerita Selesai!" once the last step is done: the Misi page finished at least once
+           (whatever the answers), or, for a story without missions, a finished read.
+           The text never says "semua misi": answers may be "Belum" (D-109). --}}
       @if ($storyFinished)
         <h1 class="text-2xl md:text-3xl font-extrabold text-[#1F2937] mb-3 tracking-tight">Cerita Selesai!</h1>
         <p class="text-slate-500 text-sm md:text-base leading-relaxed">
-          Hebat, <span class="font-bold text-slate-700">{{ $child->short_name }}</span>! Kamu sudah menyelesaikan semua refleksi dan misi pada cerita "<span class="font-bold text-[#10B981]">{{ $storyTitle }}</span>".
+          Hebat, <span class="font-bold text-slate-700">{{ $child->short_name }}</span>! Kamu sudah menyelesaikan cerita "<span class="font-bold text-[#10B981]">{{ $storyTitle }}</span>".
+        </p>
+      @elseif ($hasMissions)
+        <h1 class="text-2xl md:text-3xl font-extrabold text-[#1F2937] mb-3 tracking-tight">Yuk, Selesaikan Ceritanya!</h1>
+        <p class="text-slate-500 text-sm md:text-base leading-relaxed">
+          <span class="font-bold text-slate-700">{{ $child->short_name }}</span> belum menyelesaikan misi pada cerita "<span class="font-bold text-[#10B981]">{{ $storyTitle }}</span>". Yuk, kerjakan misinya bersama!
         </p>
       @else
         <h1 class="text-2xl md:text-3xl font-extrabold text-[#1F2937] mb-3 tracking-tight">Yuk, Selesaikan Ceritanya!</h1>
         <p class="text-slate-500 text-sm md:text-base leading-relaxed">
-          <span class="font-bold text-slate-700">{{ $child->short_name }}</span> belum menyelesaikan misi pada cerita "<span class="font-bold text-[#10B981]">{{ $storyTitle }}</span>". Yuk, kerjakan refleksi dan misinya bersama!
+          <span class="font-bold text-slate-700">{{ $child->short_name }}</span> belum selesai membaca cerita "<span class="font-bold text-[#10B981]">{{ $storyTitle }}</span>". Yuk, baca ceritanya bersama!
         </p>
       @endif
     </div>
@@ -119,7 +126,10 @@
           <div class="w-2 h-2 bg-[#10B981] rounded-full"></div>
           <h2 class="font-bold text-xs sm:text-sm text-slate-600 uppercase tracking-wider">Ringkasan Belajar</h2>
         </div>
-        <span class="bg-emerald-50 text-[#10B981] font-extrabold text-[10px] px-3 py-1 rounded-full">Hebat!</span>
+        {{-- Only when something went well: stars from this story or a right Refleksi answer (D-109) --}}
+        @if ($storyStars > 0 || $reflection['correct'] > 0)
+          <span class="bg-emerald-50 text-[#10B981] font-extrabold text-[10px] px-3 py-1 rounded-full">Hebat!</span>
+        @endif
       </div>
 
       <!-- Misi Selesai: misi yang ditandai "Sudah" di percobaan terbaik -->
@@ -127,11 +137,13 @@
         <div class="flex justify-between items-center mb-3">
           <div class="flex items-center gap-2">
             <span class="text-lg">🎯</span>
-            <h3 class="font-bold text-sm text-[#1F2937]">{{ $missionsDone->isEmpty() ? 'Belum ada misi selesai' : $missionsDone->count().' Misi Kebaikan Selesai' }}</h3>
+            <h3 class="font-bold text-sm text-[#1F2937]">{{ ! $hasMissions ? 'Cerita ini belum punya misi' : ($missionsDone->isEmpty() ? 'Belum ada misi selesai' : $missionsDone->count().' Misi Kebaikan Selesai') }}</h3>
           </div>
+          @if ($hasMissions)
           <span class="text-yellow-600 font-extrabold text-xs flex items-center gap-1">
             +{{ $storyStars }} <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
           </span>
+          @endif
         </div>
         @foreach ($missionsDone as $missionText)
         <div class="bg-[#F0FDF4] text-slate-600 text-[11px] sm:text-xs py-2 px-3.5 rounded-xl {{ $loop->last ? '' : 'mb-2' }} flex items-center gap-2">
@@ -148,9 +160,15 @@
             <span class="text-sm">💡</span>
             <span class="font-bold text-[11px] text-slate-600">Refleksi Benar</span>
           </div>
+          {{-- A story without questions shows "–" instead of "0/0" (D-109) --}}
           <div class="flex items-baseline gap-1.5">
-            <span class="font-extrabold text-2xl text-[#10B981]">{{ $reflection['correct'] }}/{{ $reflection['total'] }}</span>
-            <span class="text-[10px] text-slate-400 font-medium">({{ $reflection['done'] ? $reflection['percent'].'% tepat' : 'belum dijawab' }})</span>
+            @if ($reflection['total'] === 0)
+              <span class="font-extrabold text-2xl text-slate-400">–</span>
+              <span class="text-[10px] text-slate-400 font-medium">(tidak ada pertanyaan)</span>
+            @else
+              <span class="font-extrabold text-2xl text-[#10B981]">{{ $reflection['correct'] }}/{{ $reflection['total'] }}</span>
+              <span class="text-[10px] text-slate-400 font-medium">({{ $reflection['done'] ? $reflection['percent'].'% tepat' : 'belum dijawab' }})</span>
+            @endif
           </div>
         </div>
         <!-- Frekuensi Baca: berapa kali cerita ini selesai dibaca (story_progress.read_count) -->

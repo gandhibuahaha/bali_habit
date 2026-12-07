@@ -48,7 +48,7 @@ class ParentDashboardController extends Controller
      * Newest events of the given children: finished stories, missions and
      * reflections, and earned badges. Stars are left out until there is a rule.
      *
-     * @return Collection<int, array{type: string, child: string, subject: string, time_label: string}>
+     * @return Collection<int, array{type: string, child: string, subject: string, count: ?string, icon: ?string, time_label: string}>
      */
     private function recentActivities(Collection $childIds): Collection
     {
@@ -56,19 +56,29 @@ class ParentDashboardController extends Controller
             return collect();
         }
 
-        $completed = fn (string $table, string $type) => DB::table($table)
+        $completed = fn (string $table) => DB::table($table)
             ->join('children', 'children.child_id', '=', "{$table}.child_id")
             ->leftJoin('stories', 'stories.story_id', '=', "{$table}.story_id")
             ->whereIn("{$table}.child_id", $childIds)
             ->where("{$table}.status", 'completed')
             ->orderByDesc("{$table}.completed_at")
             ->limit(self::ACTIVITY_LIMIT)
-            ->get([
+            ->select([
                 'children.name as child',
                 DB::raw("COALESCE(stories.title, {$table}.story_id) as subject"),
                 "{$table}.completed_at as time",
-            ])
-            ->map(fn ($row) => (array) $row + ['type' => $type]);
+            ]);
+        $rows = fn ($query, string $type) => $query->get()->map(fn ($row) => (array) $row + ['type' => $type]);
+
+        // Each finished Misi try with its "Sudah" count, e.g. "(2/3 Sudah)" (D-109), so retries
+        // read differently and a try of only "Belum" isn't called finished missions.
+        $answers = fn (bool $onlySudah) => DB::table('mission_answers')
+            ->whereColumn('mission_answers.mission_attempt_id', 'mission_attempts.mission_attempt_id')
+            ->when($onlySudah, fn ($query) => $query->where('mission_answers.answer', true))
+            ->selectRaw('COUNT(*)');
+        $missions = $completed('mission_attempts')
+            ->selectSub($answers(true), 'done')
+            ->selectSub($answers(false), 'total');
 
         $badges = DB::table('child_badges')
             ->join('children', 'children.child_id', '=', 'child_badges.child_id')
@@ -79,9 +89,9 @@ class ParentDashboardController extends Controller
             ->get(['children.name as child', 'badges.name as subject', 'badges.icon', 'child_badges.earned_at as time'])
             ->map(fn ($row) => (array) $row + ['type' => 'badge']);
 
-        return $completed('story_progress', 'story')
-            ->concat($completed('mission_attempts', 'mission'))
-            ->concat($completed('reflection_attempts', 'reflection'))
+        return $rows($completed('story_progress'), 'story')
+            ->concat($rows($missions, 'mission'))
+            ->concat($rows($completed('reflection_attempts'), 'reflection'))
             ->concat($badges)
             ->sortByDesc('time')
             ->take(self::ACTIVITY_LIMIT)
@@ -89,6 +99,8 @@ class ParentDashboardController extends Controller
                 'type' => $item['type'],
                 'child' => $item['child'],
                 'subject' => $item['subject'],
+                // Misi tries: "2/3 Sudah" after the story title (D-109)
+                'count' => $item['type'] === 'mission' ? ((int) $item['done']).'/'.((int) $item['total']).' Sudah' : null,
                 'icon' => $item['icon'] ?? null,   // badge events: the badge's own icon (D-46)
                 'time_label' => ActivityLog::timeLabel(Carbon::parse($item['time'])),
             ])

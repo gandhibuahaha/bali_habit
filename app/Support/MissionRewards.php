@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\DB;
  * last mission is answered the try is "completed" and finished() runs:
  * - Child::awardBadges() gives every badge the new star total reaches (D-46);
  * - the new badges wait in BadgePopup until that child's next Rekap or Belajar
- *   Bersama shows the "Lencana Baru!" popup once (D-47, D-90);
+ *   Bersama shows the "Lencana Baru!" popup once (D-47, D-90), and the parent gets an
+ *   email about them (BadgeMail, D-107);
  * - "mission_result" tells Rekap whether to show "Bintang Sudah Penuh" (D-29):
  *   no new stars because the story already had every star.
  * It returns {gained, full} for the Misi page's own popup ("+N Bintang Diperoleh!", D-66).
@@ -32,7 +33,9 @@ final class MissionRewards
      */
     public static function finished(int $childId, string $storyId, int $bestBefore): array
     {
-        BadgePopup::remember(Child::awardBadges([$childId]));
+        $given = Child::awardBadges([$childId]);
+        BadgePopup::remember($given);
+        BadgeMail::send($given); // the parent gets an email (D-107)
 
         $bestAfter = self::bestDone($childId, $storyId);
         $total = DB::table('missions')->where('story_id', $storyId)->count();

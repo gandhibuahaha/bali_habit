@@ -69,7 +69,7 @@ class ActivityLog
             self::storyQuery('started_at', 'story_started'),
             self::storyQuery('completed_at', 'story_completed')->whereNotNull('story_progress.completed_at'),
 
-            // Child finished the missions of a story: "Sudah" answers / all answers.
+            // Child finished a Misi try of a story: "Sudah" answers / all answers.
             self::attemptQuery('mission_attempts', 'mission_attempt_id', 'mission', DB::table('mission_answers as ans')
                 ->whereColumn('ans.mission_attempt_id', 'a.mission_attempt_id')
                 ->selectRaw('COALESCE(SUM(ans.answer = 1), 0)')),
@@ -157,7 +157,8 @@ class ActivityLog
             'child_deleted' => "Menghapus profil anak '{$subject}'.",
             'story_started' => "Mulai membaca cerita '{$subject}'.",
             'story_completed' => "Selesai membaca cerita '{$subject}'.",
-            'mission' => "Menyelesaikan misi cerita '{$subject}' ({$event->done}/{$event->total} Sudah).",
+            // "Mengerjakan", not "Menyelesaikan": a finished try may have 0 "Sudah" (D-109)
+            'mission' => "Mengerjakan misi cerita '{$subject}' ({$event->done}/{$event->total} Sudah).",
             'reflection' => "Menjawab refleksi cerita '{$subject}' ({$event->done}/{$event->total} tepat).",
             'badge' => "Mendapatkan lencana '{$subject}'.",
         };

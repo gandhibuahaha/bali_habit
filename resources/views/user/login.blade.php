@@ -70,7 +70,7 @@
             <label class="block text-[11px] font-bold text-[#1F2937] mb-1">Email</label>
             <div class="flex items-center bg-[#F6F5F2] rounded-xl px-3.5 py-2.5 border border-transparent focus-within:border-[#10B981] focus-within:bg-white transition">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
-              <input type="email" id="email" name="email" placeholder="email@example.com" class="bg-transparent w-full outline-none text-xs md:text-sm text-[#1F2937] ml-2.5 placeholder:text-slate-400">
+              <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="email@example.com" class="bg-transparent w-full outline-none text-xs md:text-sm text-[#1F2937] ml-2.5 placeholder:text-slate-400">
             </div>
             <p id="err-email" class="error-msg hidden text-red-500 text-[10px] mt-1 font-medium"></p>
             @error('email')
@@ -113,7 +113,7 @@
                   <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                 </svg>
               </div>
-              <span class="text-[11px] font-bold text-[#1F2937]">Simpan Sandi</span>
+              <span class="text-[11px] font-bold text-[#1F2937]">Ingat sesi saya</span>
             </label>
             {{-- Sends a code to the account of the email typed above (D-61) --}}
             <button type="button" id="lupaSandiBtn" class="text-[11px] font-bold text-[#10B981] hover:underline cursor-pointer">Lupa Sandi?</button>
@@ -147,6 +147,12 @@
           </a>
 
         </div>
+        {{-- Google can create a new account from here too, so it shows the agreement (D-100) --}}
+        <p class="text-[10px] text-slate-400 text-center leading-relaxed mt-2">
+          Dengan masuk melalui Google, Anda menyetujui
+          <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="text-[#10B981] font-semibold hover:underline">Ketentuan Layanan</a> dan
+          <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="text-[#10B981] font-semibold hover:underline">Kebijakan Privasi</a>.
+        </p>
 
         <!-- Tautan Daftar -->
         <div class="text-center mt-4">

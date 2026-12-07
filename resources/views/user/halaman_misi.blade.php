@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Misi Hari Ini - BaliHabit</title>
+  <title>Misi Kebaikan - BaliHabit</title>
   <link href="{{ asset('assets/css/output.css') }}" rel="stylesheet">
   <style>
     /* Animasi Kedut (Twitch / Heartbeat) untuk Bintang */
@@ -81,7 +81,7 @@
 
     <div class="flex justify-between items-start mb-6">
       <div>
-        <h1 class="text-3xl md:text-4xl font-extrabold text-[#1F2937] mb-1 tracking-tight">Misi Hari Ini</h1>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-[#1F2937] mb-1 tracking-tight">Misi Kebaikan</h1>
         <p class="text-slate-500 text-sm md:text-base">Yuk, lakukan misi ini bersama {{ $child->short_name }}!</p>
       </div>
       @php $isGirl = $child->gender === 'female'; @endphp
@@ -204,7 +204,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5">
             <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" />
           </svg>
-          Misi Selesai!
+          <span id="success-label">Misi Selesai!</span>
         </div>
       </div>
 
@@ -218,7 +218,7 @@
         <p class="text-[#1F2937] text-[13px] sm:text-sm font-bold mb-7 px-1 leading-relaxed" style="text-wrap: balance">
           <span class="block">Hebat, {{ $child->short_name }}!</span>
           {{-- "Semua misi" hanya kalau semua misi di percobaan ini "Sudah" --}}
-          <span id="reward-all-done">Semua Misi Hari Ini Berhasil Diselesaikan!</span>
+          <span id="reward-all-done">Semua Misi Kebaikan Berhasil Diselesaikan!</span>
           <span id="reward-some-done" class="hidden">Kamu menyelesaikan <span id="reward-done">0</span> dari <span id="reward-total">0</span> misi!</span>
         </p>
       </div>
@@ -245,7 +245,7 @@
       <button id="btn-restart-mission" onclick="restartMission()" class="w-full bg-white border border-emerald-200 text-[#059669] font-extrabold py-3.5 rounded-2xl hover:bg-emerald-50 transition text-sm sm:text-base cursor-pointer">
         Ulangi Misi
       </button>
-      <button onclick="window.location.href='{{ url('/rekap-cerita') }}'" class="w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
+      <button onclick="window.location.href='{{ url('/rekap-cerita') }}'" class="mt-3 w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
         Selesai
       </button>
     </div>

@@ -126,7 +126,7 @@
         <h2 class="text-lg md:text-xl font-bold text-slate-900 mb-2">Bersama Mendampingi Kebiasaan Baik Anak</h2>
         <p class="text-slate-600 text-xs md:text-sm leading-relaxed mb-4">Orang tua dapat melihat perkembangan aktivitas anak, pencapaian bintang, dan lencana yang diperoleh.</p>
         <a href="{{ url('/registrasi') }}" class="px-6 py-2 md:py-3 rounded-full bg-[#10B981] text-white font-semibold text-sm hover:bg-[#059669] transition shadow-sm cursor-pointer">
-          Masuk sebagai Orang Tua
+          Daftar sebagai Orang Tua
         </a>
       </div>
     </div>

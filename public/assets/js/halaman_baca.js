@@ -49,6 +49,25 @@ let currentPage = 0;
       }
     }
 
+    // Grey out each language's audio button when this page has no audio for it, like the
+    // public Detail Cerita (D-77); its tag says "Audio belum tersedia" (D-110).
+    function updateAudioButtons(data) {
+      const paths = { bali: data.audioBali, indo: data.audioIndo, eng: data.audioEng };
+      Object.entries(paths).forEach(([lang, path]) => {
+        const hasAudio = Boolean(path);
+        const button = document.getElementById(`btn-audio-${lang}`);
+        const tag = document.getElementById(`audio-tag-${lang}`);
+        if (button) {
+          button.disabled = !hasAudio;
+          button.classList.toggle('opacity-50', !hasAudio);
+          button.classList.toggle('cursor-not-allowed', !hasAudio);
+          button.classList.toggle('cursor-pointer', hasAudio);
+          button.title = hasAudio ? 'Putar audio' : 'Audio belum tersedia';
+        }
+        if (tag) tag.textContent = hasAudio ? 'Dengarkan' : 'Audio belum tersedia';
+      });
+    }
+
     function toggleAudio(lang) {
       const data = storyData[currentPage];
       let audioPath = "";
@@ -57,8 +76,8 @@ let currentPage = 0;
       else if (lang === 'indo') audioPath = data.audioIndo;
       else if (lang === 'eng') audioPath = data.audioEng;
 
+      // No audio for this page: the button is already greyed out (updateAudioButtons, D-110).
       if (!audioPath || audioPath === "") {
-        alert("File audio belum diunggah untuk halaman ini.");
         return;
       }
 
@@ -111,6 +130,8 @@ let currentPage = 0;
         console.error("Data halaman cerita tidak tersedia.");
         return;
       }
+
+      updateAudioButtons(currentData);
 
       document.getElementById('scene-label').innerHTML = `<div class="w-2 h-2 bg-[#10B981] rounded-full"></div> ${currentData.adegan}`;
       document.getElementById('text-bali').innerText = currentData.bali;

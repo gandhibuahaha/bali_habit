@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Child;
 use App\Support\BadgeIcons;
+use App\Support\BadgeMail;
 use App\Support\BadgePopup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -175,6 +176,7 @@ class BadgeController extends Controller
     {
         $givenByChild = Child::awardBadges(Child::query()->pluck('child_id'));
         BadgePopup::remember($givenByChild);
+        BadgeMail::send($givenByChild); // parents get an email (D-107)
         $given = array_sum(array_map('count', $givenByChild));
 
         return $given > 0 ? " {$given} lencana langsung diberikan ke anak yang bintangnya sudah cukup." : '';
